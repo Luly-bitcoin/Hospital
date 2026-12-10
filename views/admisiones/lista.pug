@@ -20,16 +20,25 @@ html(lang="es")
             a.btn.btn-circle.btn-success(href="/admisiones/nueva")
                 | Nueva Admisión
 
+            a.btn.btn-circle.btn-success(href="/admisiones/historial")
+                | Historial de Admisiones
+
             main.contenido
 
                 h1 Gestión de Admisiones
+
+                .busqueda
+                    input(
+                        type="text"
+                        id="buscarPaciente"
+                        placeholder="Buscar paciente..."
+                    )
 
                 .tabla-container
 
                     table
 
                         thead
-
                             tr
                                 th ID
                                 th Paciente
@@ -37,7 +46,7 @@ html(lang="es")
                                 th Estado
                                 th Cama
 
-                        tbody
+                        tbody#tablaAdmisiones
 
                             each admision in admisiones
 
@@ -52,10 +61,12 @@ html(lang="es")
                                     td= admision.fecha_formateada
 
                                     td
-
                                         span(
                                             class=`estado ${admision.estado}`
                                         )
                                             = admision.estado
 
                                     td= admision.codigo
+
+    script(src="/js/admisiones.js")
+    script(src="/js/busquedaPacientes.js")

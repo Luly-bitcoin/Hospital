@@ -1,8 +1,11 @@
+
 import pool from "../config/db.js";
 import bcrypt from "bcrypt";
 
 export const mostrarLogin = (req, res) => {
-    res.render("login");
+    res.render("login", {
+        error: null
+    });
 };
 
 export const login = async (req, res) => {
@@ -17,27 +20,35 @@ export const login = async (req, res) => {
         );
 
         if (rows.length === 0) {
-            return res.send("Usuario incorrecto");
+            return res.status(401).render("login", {
+                error: "Usuario incorrecto"
+            });
         }
 
         const user = rows[0];
 
         const coincide = await bcrypt.compare(
-    password,
-    user.password
-);
+            password,
+            user.password
+        );
 
-if (!coincide) {
-    return res.send("Contraseña incorrecta");
-}
+        if (!coincide) {
+            return res.status(401).render("login", {
+                error: "Contraseña incorrecta"
+            });
+        }
 
         req.session.usuario = user;
 
         res.redirect("/dashboard");
 
     } catch (error) {
+
         console.log(error);
-        res.send("Error");
+
+        return res.status(500).render("login", {
+            error: "Ocurrió un error al iniciar sesión. Intentá nuevamente."
+        });
     }
 };
 

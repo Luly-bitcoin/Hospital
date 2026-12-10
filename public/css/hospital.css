@@ -150,6 +150,20 @@ body{
     padding:0 5px;
 }
 
+.paciente-cama {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.cama-codigo {
+    display: block;
+    font-size: 12px;
+    text-align: center;
+}
+
 .libre{
     background:#15f6f6;
 }

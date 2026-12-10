@@ -181,3 +181,114 @@ body{
     border-radius:8px;
     margin-bottom:15px;
 }
+
+
+/* =================================
+   ACCESO DENEGADO
+================================= */
+
+body.acceso-denegado {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: #f3f6fa;
+    font-family: Arial, sans-serif;
+}
+
+.contenedor-error {
+    width: 100%;
+    max-width: 480px;
+}
+
+.tarjeta-error {
+    background: #fff;
+    padding: 45px 35px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(30, 50, 80, 0.08);
+    border: 1px solid #e8edf3;
+}
+
+.icono-restringido {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff0f0;
+    border-radius: 50%;
+    font-size: 32px;
+}
+
+.etiqueta-error {
+    display: inline-block;
+    color: #d34b4b;
+    background: #fff0f0;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.tarjeta-error h1 {
+    color: #263b50;
+    font-size: 27px;
+    margin: 18px 0 12px;
+}
+
+.mensaje-error {
+    color: #4c5968;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.detalle-error {
+    color: #8993a0;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 22px;
+    background: #2878c8;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.btn-volver:hover {
+    background: #1e609f;
+    transform: translateY(-2px);
+}
+
+.pie-error {
+    border-top: 1px solid #edf0f3;
+    margin-top: 30px;
+    padding-top: 18px;
+    color: #a0a9b4;
+    font-size: 11px;
+}
+
+@media (max-width: 500px) {
+    .tarjeta-error {
+        padding: 35px 22px;
+    }
+
+    .tarjeta-error h1 {
+        font-size: 23px;
+    }
+}

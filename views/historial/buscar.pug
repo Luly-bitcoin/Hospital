@@ -16,6 +16,14 @@ html
 
             h1 Historial Clínico
 
+            .busqueda
+
+                input(
+                    type="text"
+                    class="buscarPaciente"
+                    placeholder="Buscar paciente..."
+                )
+
             .acciones
 
                 a.btn.btn-circle.btn-success(
@@ -23,7 +31,7 @@ html
                 )
                     | ← Volver al Inicio
 
-            table
+            table.tabla-buscable
 
                 thead
 
@@ -40,7 +48,7 @@ html
 
                             td= paciente.dni
 
-                            td= paciente.apellido + ", " + paciente.nombre
+                            td= paciente.apellido + " " + paciente.nombre
 
                             td
 
@@ -48,3 +56,5 @@ html
                                     href=`/historial/${paciente.dni}`
                                 )
                                     | Ver Historial
+
+    script(src="/js/busquedaPacientes.js")

@@ -1,3 +1,4 @@
+
 doctype html
 html(lang="es")
     head
@@ -6,197 +7,99 @@ html(lang="es")
         title Registro HIS
 
         link(rel="stylesheet" href="/css/style.css")
-        link(rel="stylesheet", href="/css/login.css")
+        link(rel="stylesheet" href="/css/login.css")
 
     body
-
         .contenedor
-
             .registro-card
-
                 .logo
                     img(src="/img/logo.png" alt="Logo")
 
                 h1 Registro de Personal
 
-                p.subtitulo
-                    | Crear una nueva cuenta en HIS Hospital
+                p.subtitulo Crear una nueva cuenta en HIS Hospital
 
                 if(error)
                     p.mensaje-error= error
 
                 form(action="/registro" method="POST")
+                    .fila
+                        .grupo
+                            label(for="nombre") Nombre
+                            input#nombre(type="text" name="nombre" placeholder="Ingrese nombre" required)
+
+                        .grupo
+                            label(for="apellido") Apellido
+                            input#apellido(type="text" name="apellido" placeholder="Ingrese apellido" required)
 
                     .fila
+                        .grupo
+                            label(for="dni") DNI
+                            input#dni(type="text" name="dni" placeholder="Ingrese DNI" required)
 
                         .grupo
-                            label Nombre
-
-                            input(
-                                type="text"
-                                name="nombre"
-                                placeholder="Ingrese nombre"
-                                required
-                            )
-
-                        .grupo
-                            label Apellido
-
-                            input(
-                                type="text"
-                                name="apellido"
-                                placeholder="Ingrese apellido"
-                                required
-                            )
+                            label(for="matricula") Matrícula
+                            input#matricula(type="text" name="matricula" placeholder="Matrícula profesional")
 
                     .fila
-
                         .grupo
-                            label DNI
-
-                            input(
-                                type="text"
-                                name="dni"
-                                placeholder="Ingrese DNI"
-                                required
-                            )
-
-                        .grupo
-                            label Matrícula
-
-                            input(
-                                type="text"
-                                name="matricula"
-                                placeholder="Matrícula profesional"
-                            )
-
-                    
-
-                    .grupo
-
-                        label Correo Electrónico
-
-                        input(
-                            type="email"
-                            name="email"
-                            placeholder="correo@hospital.com"
-                            required
-                        )
-
-                    .grupo
-
-                        label Usuario
-
-                        input(
-                            type="text"
-                            name="usuario"
-                            placeholder="Nombre de usuario"
-                            required
-                        )
-
-                    .fila
-
-                        .grupo
-
-                            label Contraseña
-
-                            input(
-                                type="password"
-                                name="password"
-                                placeholder="********"
-                                required
-                            )
-
-                        .grupo
-
-                            label Confirmar Contraseña
-
-                            input(
-                                type="password"
-                                name="confirmPassword"
-                                placeholder="********"
-                                required
-                            )
-
-                    .grupo
-
-                        label Rol
-
-                        select(
-                            name="rol"
-                            id="rol"
-                            required
-                        )
-
-                            option(value="")
-                                | Seleccionar
-
-                            option(value="ADMIN")
-                                | Administrador
-
-                            option(value="ADMISION")
-                                | Admisión
-
-                            option(value="ENFERMERIA")
-                                | Enfermería
-
-                            option(value="MEDICO")
-                                | Médico
-
-                            option(value="LIMPIEZA")
-                                | Limpieza
-                    
-                    #grupoDatosMedico(style="display:none;")
-
-                        .grupo
-                            label Especialidad
-
-                            input(
-                                type="text"
-                                name="especialidad"
-                                placeholder="Ej: Cardiología"
-                            )
-
-                        .grupo
-                            label Sexo
-
-                            select(name="sexo")
+                            label(for="sexo") Sexo
+                            select#sexo(name="sexo")
                                 option(value="") Seleccionar
                                 option(value="M") Masculino
                                 option(value="F") Femenino
 
                         .grupo
-                            label Fecha de nacimiento
+                            label(for="fecha_nacimiento") Fecha de nacimiento
+                            input#fecha_nacimiento(type="date" name="fecha_nacimiento")
 
-                            input(
-                                type="date"
-                                name="fecha_nacimiento"
-                            )
+                    .fila
+                        .grupo
+                            label(for="telefono") Teléfono
+                            input#telefono(type="text" name="telefono" placeholder="Ingrese teléfono")
 
                         .grupo
-                            label Teléfono
-
-                            input(
-                                type="text"
-                                name="telefono"
-                                placeholder="Ingrese teléfono"
-                            )
+                            label(for="localidad") Localidad
+                            input#localidad(type="text" name="localidad" placeholder="Ingrese localidad")
 
                     .grupo
+                        label(for="email") Correo Electrónico
+                        input#email(type="email" name="email" placeholder="correo@hospital.com" required)
 
-                        label Código del Rol
+                    .grupo
+                        label(for="usuario") Usuario
+                        input#usuario(type="text" name="usuario" placeholder="Nombre de usuario" required)
 
-                        input(
-                            type="password"
-                            name="codigoRol"
-                            placeholder="Ingrese código del rol"
-                            required
-                        )
+                    .fila
+                        .grupo
+                            label(for="password") Contraseña
+                            input#password(type="password" name="password" placeholder="********" required)
 
-                    button.btn.btn-full.btn-success(type="submit")
-                        | Registrar Usuario
+                        .grupo
+                            label(for="confirmPassword") Confirmar Contraseña
+                            input#confirmPassword(type="password" name="confirmPassword" placeholder="********" required)
 
-                a.btn.btn-full.btn-primary(href="/")
-                    | Volver al Login
+                    .grupo
+                        label(for="rol") Rol
+                        select#rol(name="rol" required)
+                            option(value="") Seleccionar
+                            option(value="ADMIN") Administrador
+                            option(value="ADMISION") Admisión
+                            option(value="ENFERMERIA") Enfermería
+                            option(value="MEDICO") Médico
+                            option(value="LIMPIEZA") Limpieza
+
+                    #grupoDatosMedico(style="display:none;")
+                        .grupo
+                            label(for="especialidad") Especialidad
+                            input#especialidad(type="text" name="especialidad" placeholder="Ej: Cardiología")
+
+                    .grupo
+                        label(for="codigoRol") Código del Rol
+                        input#codigoRol(type="password" name="codigoRol" placeholder="Ingrese código del rol" required)
+
+                    button.btn.btn-full.btn-success(type="submit") Registrar Usuario
+
+                a.btn.btn-full.btn-primary(href="/") Volver al Login
 
         script(src="/js/register.js")

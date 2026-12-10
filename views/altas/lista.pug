@@ -17,6 +17,14 @@ html
             h1
                 | Altas Hospitalarias
 
+            .busqueda
+
+                input(
+                    type="text"
+                    class="buscarPaciente"
+                    placeholder="Buscar paciente..."
+                )
+
             .grupo
 
                 table
@@ -34,7 +42,7 @@ html
                             tr
 
                                 td
-                                    = paciente.apellido + ", " + paciente.nombre
+                                    = paciente.apellido + " " + paciente.nombre
 
                                 td
                                     = paciente.codigo
@@ -50,3 +58,5 @@ html
                     href="/dashboard"
                 )
                     | Volver
+
+    script(src="/js/busquedaPacientes.js")

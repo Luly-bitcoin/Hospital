@@ -63,17 +63,32 @@ html(lang="es")
 
                                             each cama in habitacion.camas
 
+                                                
                                                 .cama(
                                                     class=cama.estado
                                                     data-id=cama.id_cama
-                                                    onclick=`limpiarCama(${cama.id_cama})`
+                                                    onclick=cama.estado === 'ocupada' && cama.dni_paciente
+                                                        ? `verHistorial(${cama.dni_paciente})`
+                                                        : `limpiarCama(${cama.id_cama})`
                                                 )
-                                                    img.cama-img(
-                                                        src="/img/cama.png"
-                                                        alta="Cama"
-                                                    )
-                                                    
-                                                    span= cama.codigo
+
+                                                    if cama.estado === 'ocupada' && cama.paciente_nombre
+                                                        span.paciente-cama
+                                                            | #{cama.paciente_nombre} #{cama.paciente_apellido}
+
+                                                        span.cama-codigo
+                                                            | #{cama.codigo}
+
+                                                    else
+                                                        img.cama-img(
+                                                            src="/img/cama.png"
+                                                            alt="Cama"
+                                                        )
+
+                                                        span.cama-codigo
+                                                            | #{cama.codigo}
+
+
 
                                         if rol != 5 && habitacion.camas.length < 2
 

@@ -1,0 +1,69 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Editar Médico
+
+        link(rel="stylesheet" href="/css/style.css")
+
+    body
+        .form-card
+            h1.titulo Editar Médico
+
+            p.paciente Modifique los datos personales y profesionales.
+
+            if(error)
+                .mensaje-error= error
+
+            form(action="/medicos/editar/" + medico.dni method="POST")
+                .fila
+                    .grupo
+                        label DNI
+                        input(type="number" name="dni" value=medico.dni readonly)
+
+                    .grupo
+                        label Matrícula
+                        input(type="text" name="matricula" value=medico.matricula required)
+
+                .fila
+                    .grupo
+                        label Nombre
+                        input(type="text" name="nombre" value=medico.nombre required)
+
+                    .grupo
+                        label Apellido
+                        input(type="text" name="apellido" value=medico.apellido required)
+
+                .fila
+                    .grupo
+                        label Sexo
+                        select(name="sexo" required)
+                            option(value="M" selected=medico.sexo === 'M') Masculino
+                            option(value="F" selected=medico.sexo === 'F') Femenino
+
+                    .grupo
+                        label Fecha de nacimiento
+                        input(type="date" name="fecha_nacimiento" value=medico.fecha_nacimiento_input)
+
+                .fila
+                    .grupo
+                        label Teléfono
+                        input(type="text" name="telefono" value=medico.telefono placeholder="Ingrese teléfono")
+
+                    .grupo
+                        label Localidad
+                        input(type="text" name="localidad" value=medico.localidad placeholder="Ingrese localidad")
+
+                .grupo
+                    label Correo electrónico
+                    input(type="email" name="correo_electronico" value=medico.correo_electronico placeholder="correo@hospital.com")
+
+                .grupo
+                    label Especialidad
+                    input(type="text" name="especialidad" value=medico.especialidad placeholder="Ej: Cardiología")
+
+                .acciones
+                    button.btn.btn-success(type="submit") Guardar Cambios
+                    a.btn.btn-secondary(href="/medicos") Cancelar

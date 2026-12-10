@@ -1,108 +1,213 @@
+
 doctype html
-html
+html(lang="es")
     head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
         title Historia Clínica
-        link(rel="stylesheet", href="/css/style.css")
+        link(rel="stylesheet" href="/css/style.css")
 
-    body
+    body.historial
 
-        h1 Historia Clínica
+        .contenedor-historial
 
-        .datos-paciente
+            .encabezado-historial
+                div
+                    h1 Historia Clínica
+                    p Registro médico del paciente
 
-            h2= paciente.apellido + ", " + paciente.nombre
+                a.btn.btn-outline(href="javascript:history.back()") Volver
 
-            p
-                b DNI:
-                | #{paciente.dni}
+            .datos-paciente
+                h2= paciente.apellido + " " + paciente.nombre
 
-            p
-                b Sexo:
-                | #{paciente.sexo}
+                .datos-grid
+                    .dato
+                        span DNI
+                        strong= paciente.dni
 
-            p
-                b Edad:
-                | #{paciente.edad}
+                    .dato
+                        span Sexo
+                        strong= paciente.sexo
 
-            hr
+                    .dato
+                        span Edad
+                        strong= paciente.edad
 
-        each item in internaciones
+            .contenedor_buscador
 
-            .internacion
+                h2.titulo-internaciones Historial de internaciones
 
-                h2 Internación ##{item.id_admision}
+                
+                .buscador-historial
+                    span.icono-busqueda 🔎
+                    input#buscarHistorial(
+                        type="text"
+                        placeholder="Buscar diagnóstico, motivo, tratamiento..."
+                        autocomplete="off"
+                    )
 
-                p
-                    b Fecha ingreso:
-                    | #{item.fecha_ingreso}
+                .filtros-historial
 
-                p
-                    b Estado:
-                    | #{item.estado}
+                    .filtro
+                        label(for="filtroEstado") Estado
+                        select#filtroEstado
+                            option(value="todos") Todos los estados
+                            option(value="activa") Activas
+                            option(value="finalizada") Finalizadas
+                            option(value="cancelada") Canceladas
+                            option(value="sin_estado") Sin estado
 
-                p
-                    b Motivo:
-                    | #{item.motivo}
+                    .filtro
+                        label(for="fechaDesde") Desde
+                        input#fechaDesde(type="date")
 
-                hr
+                    .filtro
+                        label(for="fechaHasta") Hasta
+                        input#fechaHasta(type="date")
 
-                h3 Evaluación Enfermería
+                    .filtro
+                        label(for="ordenFecha") Ordenar por
+                        select#ordenFecha
+                            option(value="reciente") Más recientes
+                            option(value="antigua") Más antiguas
 
-                p
-                    b Antecedentes:
-                    | #{item.antecedentes || "-"}
+                button.btn.btn-secondary.btn-small(
+                    type="button"
+                    onclick="limpiarFiltros()"
+                )
+                    | Limpiar filtros
 
-                p
-                    b Alergias:
-                    | #{item.alergias || "-"}
+            #listaInternaciones
 
-                p
-                    b Medicamentos:
-                    | #{item.medicamentos || "-"}
+                if internaciones.length > 0
 
-                p
-                    b Temperatura:
-                    | #{item.signos_vitales_temp || "-"}
+                    each item in internaciones
 
-                p
-                    b Frecuencia Cardíaca:
-                    | #{item.signos_vitales_fc || "-"}
+                        details.internacion(
+                            data-estado=item.estado || 'sin_estado'
+                            data-fecha=item.fecha_ingreso
+                        )
 
-                p
-                    b Presión Arterial:
-                    | #{item.signos_vitales_pa || "-"}
+                            summary.internacion-resumen
 
-                hr
+                                .resumen-principal
+                                    h2 Internación ##{item.id_admision}
 
-                h3 Evaluación Médica
+                                    p
+                                        b Fecha:
+                                        |  #{item.fecha_ingreso_formateada}
 
-                p
-                    b Diagnóstico:
-                    | #{item.diagnostico || "-"}
+                                    p
+                                        b Motivo:
+                                        |  #{item.motivo || "-"}
 
-                p
-                    b Estudios:
-                    | #{item.estudios || "-"}
+                                span(class=item.estado === 'activa' ? 'estado activa' : 'estado alta')
+                                    = item.estado || 'Sin estado'
 
-                p
-                    b Tratamiento:
-                    | #{item.tratamiento || "-"}
+                            .internacion-contenido
 
-                p
-                    b Evolución:
-                    | #{item.evolucion || "-"}
+                                .seccion
+                                    h3 Evaluaciones de Enfermería
 
-                hr
+                                    if item.evaluaciones_enfermeria.length > 0
 
-                h3 Alta Hospitalaria
+                                        each evaluacion in item.evaluaciones_enfermeria
 
-                p
-                    b Fecha Alta:
-                    | #{item.fecha_alta || "Sin alta"}
+                                            .evaluacion-registro
 
-                p
-                    b Indicaciones:
-                    | #{item.indicaciones || "-"}
+                                                p.fecha-evaluacion
+                                                    b Fecha de registro:
+                                                    |  #{evaluacion.fecha_formateada}
 
-                hr
-                hr
+                                                .datos-grid
+                                                    .dato
+                                                        span Antecedentes
+                                                        strong= evaluacion.antecedentes || "-"
+
+                                                    .dato
+                                                        span Alergias
+                                                        strong= evaluacion.alergias || "-"
+
+                                                    .dato
+                                                        span Medicamentos
+                                                        strong= evaluacion.medicamentos || "-"
+
+                                                    .dato
+                                                        span Motivo de internación
+                                                        strong= evaluacion.motivo_internacion || "-"
+
+                                                    .dato
+                                                        span Temperatura
+                                                        strong= evaluacion.signos_vitales_temp || "-"
+
+                                                    .dato
+                                                        span Frecuencia cardíaca
+                                                        strong= evaluacion.signos_vitales_fc || "-"
+
+                                                    .dato
+                                                        span Frecuencia respiratoria
+                                                        strong= evaluacion.signos_vitales_fr || "-"
+
+                                                    .dato
+                                                        span Presión arterial
+                                                        strong= evaluacion.signos_vitales_pa || "-"
+
+                                    else
+                                        p.sin-registros Sin evaluaciones de enfermería registradas.
+                                
+                                .seccion
+                                    h3 Evaluaciones Médicas
+
+                                    if item.evaluaciones_medicas.length > 0
+
+                                        each evaluacion in item.evaluaciones_medicas
+
+                                            .evaluacion-registro
+
+                                                p.fecha-evaluacion
+                                                    b Fecha de registro:
+                                                    |  #{evaluacion.fecha_formateada}
+
+                                                .datos-grid
+                                                    .dato
+                                                        span Diagnóstico
+                                                        strong= evaluacion.diagnostico || "-"
+
+                                                    .dato
+                                                        span Estudios
+                                                        strong= evaluacion.estudios || "-"
+
+                                                    .dato
+                                                        span Tratamiento
+                                                        strong= evaluacion.tratamiento || "-"
+
+                                                .dato.dato-completo
+                                                    span Evolución
+                                                    strong= evaluacion.evolucion || "-"
+
+                                    else
+                                        p.sin-registros Sin evaluaciones médicas registradas.
+
+                                .seccion.alta
+                                    h3 Alta Hospitalaria
+
+                                    .datos-grid
+                                        .dato
+                                            span Fecha de alta
+                                            strong= item.fecha_alta || "Sin alta"
+
+                                    .dato.dato-completo
+                                        span Indicaciones
+                                        strong= item.indicaciones || "-"
+
+                else
+                    .sin-historial
+                        h3 Sin internaciones registradas
+                        p Este paciente todavía no tiene internaciones en su historial clínico.
+
+            #sinResultados.sin-historial(style="display:none")
+                h3 No se encontraron resultados
+                p Probá con otra palabra o dato de búsqueda.
+
+        script(src="/js/historial.js")

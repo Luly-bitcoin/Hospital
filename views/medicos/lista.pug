@@ -1,64 +1,72 @@
+
 doctype html
-html
+html(lang="es")
     head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
         title Médicos
-        link(
-            rel="stylesheet"
-            href="/css/style.css"
-        )
+
+        link(rel="stylesheet" href="/css/style.css")
 
     body
-
         include ../header
 
         .contenedor
-
             h1 Médicos
 
-            .acciones
-
-                a.btn.btn-circle.btn-primary(
-                    href="/dashboard"
+            .busqueda
+                input(
+                    type="text"
+                    class="buscarPaciente"
+                    placeholder="Buscar paciente..."
                 )
+
+            .acciones
+                a.btn.btn-circle.btn-primary(href="/dashboard")
                     | Inicio
 
-                a.btn.btn-circle.btn-success(
-                    href="/medicos/nuevo"
-                )
+                a.btn.btn-circle.btn-success(href="/medicos/nuevo")
                     | Nuevo Médico
 
-            table
+            .tabla-container
+                table
+                    thead
+                        tr
+                            th DNI
+                            th Nombre y Apellido
+                            th Especialidad
+                            th Matrícula
+                            th Estado
+                            th Acciones
 
-                tr
-                    th DNI
-                    th Nombre
-                    th Especialidad
-                    th Matrícula
-                    th Correo
-                    th Teléfono
-                    th Estado
+                    tbody
+                        each medico in medicos
+                            tr
+                                td= medico.dni
+                                td= medico.nombre + " " + medico.apellido
+                                td= medico.especialidad || '-'
+                                td= medico.matricula || '-'
 
-                each medico in medicos
+                                td
+                                    if medico.estado == "activo"
+                                        button.btn.btn-circle.btn-primary.btn-estado(
+                                            data-id=medico.dni
+                                            data-estado="activo"
+                                        )
+                                            | Activo
+                                    else
+                                        button.btn.btn-circle.btn-danger.btn-estado(
+                                            data-id=medico.dni
+                                            data-estado="inactivo"
+                                        )
+                                            | Inactivo
 
-                    tr
-                        td= medico.dni
-                        td= medico.apellido + ", " + medico.nombre
-                        td= medico.especialidad
-                        td= medico.matricula
-                        td= medico.correo_electronico
-                        td= medico.telefono
+                                td
+                                    a.btn.btn-small.btn-primary(href="/medicos/ver/" + medico.dni)
+                                        | Ver
 
-                        td
-                            if medico.estado == "activo"
-                                button.btn.btn-circle.btn-primary.btn-estado(
-                                    data-id=medico.dni 
-                                    data-estado="activo"
-                                )
-                                    | Activo
-                            else
-                                button.btn.btn-circle.btn-danger.btn-estado(
-                                    data-id=medico.dni 
-                                    data-estado="inactivo"
-                                )
-                                    | Inactivo
-    script(src="/js/medicos.js")
+                                    a.btn.btn-small.btn-success(href="/medicos/editar/" + medico.dni)
+                                        | Editar
+
+        script(src="/js/medicos.js")
+        script(src="/js/busquedaPacientes.js")

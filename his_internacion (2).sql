@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 25-06-2026 a las 20:31:57
+-- Tiempo de generación: 09-12-2026 a las 19:52:03
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.0.30
 
@@ -43,15 +43,16 @@ CREATE TABLE `admisiones` (
 --
 
 INSERT INTO `admisiones` (`id_admision`, `dni_paciente`, `fecha_ingreso`, `motivo`, `estado`, `id_cama`, `usuario_registra`, `fecha_egreso`) VALUES
-(1, 30123456, '2025-11-26 16:05:18', 'Cirugía programada', '', 1, NULL, '2025-11-26 21:16:34'),
-(2, 30987654, '2025-11-26 16:19:28', 'dolor de pecho ', '', 1, NULL, '2025-11-26 21:16:51'),
-(3, 30987654, '2025-11-27 17:26:26', 'dolor de estomago', '', 1, NULL, '2025-11-27 17:27:11'),
-(4, 35766234, '2026-02-21 16:56:45', 'Dolor de rodilla', '', 2, NULL, '2026-02-21 16:59:42'),
 (5, 30123456, '2026-02-21 16:59:15', 'Dolor de cabeza', 'finalizada', 3, NULL, '2026-06-24 17:25:40'),
-(6, 35766234, '2026-02-21 17:01:09', 'dolores de ovario', '', 1, NULL, '2026-02-21 17:39:53'),
 (7, 35766234, '2026-02-21 17:39:24', 'aehsrjty', 'finalizada', 2, NULL, '2026-06-24 18:43:14'),
 (8, 39887456, '2026-06-02 13:28:08', 'fiebre', 'finalizada', 4, NULL, '2026-06-02 14:02:02'),
-(9, 11223344, '2026-06-24 17:54:17', 'choque', 'activa', 5, NULL, NULL);
+(9, 11223344, '2026-06-24 17:54:17', 'choque', 'activa', 5, NULL, NULL),
+(10, 39887456, '2026-06-25 15:51:19', 'Accidente de moto', 'finalizada', 6, NULL, '2026-06-25 15:52:29'),
+(11, 30123456, '2026-06-25 15:53:53', 'accidente de explosion, persona quemada todo el cuerpo y rostro irreconocible', 'finalizada', 11, NULL, '2026-06-28 17:35:25'),
+(12, 30123456, '2026-06-25 15:58:49', 'Bala en el pecho ', 'activa', 7, NULL, NULL),
+(13, 46332709, '2026-06-28 17:49:16', 'Resfrio', 'activa', 9, NULL, NULL),
+(14, 43221234, '2026-07-02 15:07:13', 'Fractura en el bravo', 'finalizada', 10, NULL, '2026-07-02 15:12:45'),
+(15, 11111112, '2026-07-02 19:37:15', 'Enferma', 'activa', 20, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -95,7 +96,10 @@ CREATE TABLE `altas` (
 INSERT INTO `altas` (`id_alta`, `id_admision`, `fecha_alta`, `indicaciones`, `usuario_registra`) VALUES
 (1, 8, '2026-06-02 14:02:02', 'Tomar las pastillas que le resetaron por 1 semana', NULL),
 (2, 5, '2026-06-24 17:25:40', 'reposo', NULL),
-(3, 7, '2026-06-24 18:43:14', 'Reposo\r\n', NULL);
+(3, 7, '2026-06-24 18:43:14', 'Reposo\r\n', NULL),
+(4, 10, '2026-06-25 15:52:29', '.', NULL),
+(5, 11, '2026-06-28 17:35:25', 'Descanso', NULL),
+(6, 14, '2026-07-02 15:12:45', 'Sin movilidad en el brazo izquierdo por 3 meses', NULL);
 
 -- --------------------------------------------------------
 
@@ -117,18 +121,18 @@ CREATE TABLE `camas` (
 --
 
 INSERT INTO `camas` (`id_cama`, `codigo`, `id_habitacion`, `estado`, `sexo_permitido`, `descripcion`) VALUES
-(1, 'H101-C1', 1, 'ocupada', 'N', 'Cama 1 de hab 101'),
-(2, 'H101-C2', 1, 'higienizando', 'N', 'Cama 2 de hab 101'),
-(3, 'H102-C1', 2, 'higienizando', 'N', 'Cama habitacion 102'),
-(4, 'U01-C1', 3, 'ocupada', 'N', 'Cama urgencias'),
+(1, 'H101-C1', 1, 'libre', 'N', 'Cama 1 de hab 101'),
+(2, 'H101-C2', 1, 'libre', 'N', 'Cama 2 de hab 101'),
+(3, 'H102-C1', 2, 'libre', 'N', 'Cama habitacion 102'),
+(4, 'U01-C1', 3, 'higienizando', 'N', 'Cama urgencias'),
 (5, 'H105-C1', 4, 'ocupada', 'N', NULL),
 (6, '102-C2', 2, 'libre', 'N', NULL),
-(7, '105-C2', 4, 'libre', 'N', NULL),
+(7, '105-C2', 4, 'ocupada', 'N', NULL),
 (8, 'U01-C2', 3, 'ocupada', 'N', NULL),
-(9, '102-C1', 8, 'libre', 'N', NULL),
-(10, '101-C1', 11, 'libre', 'N', NULL),
+(9, '102-C1', 8, 'ocupada', 'N', NULL),
+(10, '101-C1', 11, 'higienizando', 'N', NULL),
 (11, '103-C1', 5, 'libre', 'N', NULL),
-(20, '103-C2', 5, 'libre', 'N', NULL),
+(20, '103-C2', 5, 'ocupada', 'N', NULL),
 (21, '104-C1', 6, 'libre', 'N', NULL),
 (22, '104-C2', 6, 'libre', 'N', NULL),
 (28, 'H9-C1', 9, 'libre', 'N', NULL),
@@ -182,9 +186,7 @@ CREATE TABLE `emergencias` (
 --
 
 INSERT INTO `emergencias` (`id_emergencia`, `codigo_temporal`, `sexo`, `descripcion`, `fecha_ingreso`, `estado`, `id_cama`, `dni_paciente`) VALUES
-(1, 'EMG-1780423064745', 'F', 'Accidente de moto', '2026-06-02 14:57:44', 'identificado', 4, 39887456),
-(2, 'EMG-1782236412281', 'M', 'Paciente cayo de un arbol y tiene sangrando por la cabeza', '2026-06-23 14:40:12', 'sin_identificar', 8, NULL),
-(3, 'EMG-1782338527058', 'F', 'Bala en el pecho ', '2026-06-24 19:02:07', 'identificado', 1, 30123456);
+(6, 'EMG-1782416840842', 'M', 'Ataque cardiaco a hombre alrededor de 40 años con obesidad', '2026-06-25 16:47:20', 'identificado', 8, 43221234);
 
 -- --------------------------------------------------------
 
@@ -212,10 +214,11 @@ CREATE TABLE `evaluacion_enfermeria` (
 --
 
 INSERT INTO `evaluacion_enfermeria` (`id_eval_enf`, `id_admision`, `antecedentes`, `alergias`, `medicamentos`, `motivo_internacion`, `signos_vitales_temp`, `signos_vitales_fc`, `signos_vitales_fr`, `signos_vitales_pa`, `fecha_registro`, `usuario_registra`) VALUES
-(1, 1, 'HTA controlada', 'Ninguna', 'Enalapril', 'Control posoperatorio', 36.7, 78, 18, '120/80', '2025-11-26 16:05:18', NULL),
-(2, 4, 'cancer de mama', 'ninguna', 'ninguna', 'dolor de rodilla', 37.3, 63, 13, '120/80', '2026-02-21 16:58:53', NULL),
 (3, 8, 'ninguno', 'ninguno', 'ninguno', 'fiebre', 40.0, 98, 5, '120/80', '2026-06-02 13:41:02', NULL),
-(4, 8, 'ninguno', 'ninguno', 'ninguno', 'fiebre', 40.0, 98, 5, '120/80', '2026-06-02 13:41:48', NULL);
+(4, 8, 'ninguno', 'ninguno', 'ninguno', 'fiebre', 40.0, 98, 5, '120/80', '2026-06-02 13:41:48', NULL),
+(5, 11, 'no', 'no', 'no', 'Dolor de cabeza', 40.0, 98, 5, '120/80', '2026-06-28 17:33:34', NULL),
+(6, 13, 'Celiacos de parte paterno', 'no', 'ibuprofeno cada 12hs', 'Resfriado', 50.0, 60, 8, '120/80', '2026-06-28 18:01:29', NULL),
+(7, 14, 'No', 'No', 'ninguno ', 'Fractura en el brazo', 36.1, 70, 18, '120/80', '2026-07-02 15:09:06', NULL);
 
 -- --------------------------------------------------------
 
@@ -239,8 +242,10 @@ CREATE TABLE `evaluacion_medica` (
 --
 
 INSERT INTO `evaluacion_medica` (`id_eval_med`, `id_admision`, `diagnostico`, `estudios`, `tratamiento`, `evolucion`, `fecha_registro`, `usuario_registra`) VALUES
-(1, 1, 'Apendicitis aguda', 'ANALISIS: Hemograma, Rx abdomen', 'Cirugía laparoscópica, analgesia', 'Evoluciona favorable', '2025-11-26 16:05:18', NULL),
-(2, 8, 'fiebre por intoxicacion', 'ninguno', 'pastillas', 'mejora', '2026-06-02 13:47:27', NULL);
+(2, 8, 'fiebre por intoxicacion', 'ninguno', 'pastillas', 'mejora', '2026-06-02 13:47:27', NULL),
+(3, 12, 'Resaca', 'ninguno', 'Descanso', 'Mejorado', '2026-06-28 17:34:17', NULL),
+(4, 13, 'Resfrio por cambio de clima', '-', 'Tomar ibuprofeno cada 12 hs', 'Mejorada', '2026-06-28 18:02:43', NULL),
+(5, 14, 'Hueso Húmero del brazo izquierdo fracturado', 'Radiografia y resonancia magnetica en el brazo izquierdo ', 'Sin movilidad durante 3 meses, con yeso en el brazo izquierdo', 'Mejorada', '2026-07-02 15:12:17', NULL);
 
 -- --------------------------------------------------------
 
@@ -273,7 +278,9 @@ INSERT INTO `habitaciones` (`id_habitacion`, `numero`, `capacidad`, `id_ala`, `p
 (10, '102', 2, 3, NULL, NULL),
 (11, '101', 2, 4, NULL, NULL),
 (12, '102', 2, 4, NULL, NULL),
-(13, '104', 2, 2, NULL, NULL);
+(13, '104', 2, 2, NULL, NULL),
+(14, '103', 2, 3, NULL, NULL),
+(15, '104', 2, 3, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -289,6 +296,7 @@ CREATE TABLE `medicos` (
   `sexo` enum('M','F') NOT NULL,
   `fecha_nacimiento` date NOT NULL,
   `telefono` varchar(20) DEFAULT NULL,
+  `localidad` varchar(100) DEFAULT NULL,
   `correo_electronico` varchar(100) DEFAULT NULL,
   `especialidad` varchar(50) DEFAULT NULL,
   `matricula` varchar(50) NOT NULL,
@@ -300,14 +308,15 @@ CREATE TABLE `medicos` (
 -- Volcado de datos para la tabla `medicos`
 --
 
-INSERT INTO `medicos` (`id_medico`, `dni`, `nombre`, `apellido`, `sexo`, `fecha_nacimiento`, `telefono`, `correo_electronico`, `especialidad`, `matricula`, `estado`, `created_at`) VALUES
-(7, 11111111, 'Juan', 'Pérez', 'M', '1980-01-10', '123456789', 'juan.perez@hospital.com', 'Médico General', 'MAT001', 'activo', '2025-11-27 14:30:20'),
-(8, 11111112, 'Lucía', 'Fernández', 'F', '1985-03-15', '234567890', 'lucia.fernandez@hospital.com', 'Médico General', 'MAT002', 'activo', '2025-11-27 14:30:20'),
-(9, 11111113, 'Laura', 'Gómez', 'F', '1978-07-20', '345678901', 'laura.gomez@hospital.com', 'Cardióloga', 'MAT003', 'activo', '2025-11-27 14:30:20'),
-(10, 11111114, 'Marcos', 'Santos', 'M', '1982-05-05', '456789012', 'marcos.santos@hospital.com', 'Cardiólogo', 'MAT004', 'activo', '2025-11-27 14:30:20'),
-(11, 11111115, 'Carlos', 'Ramírez', 'M', '1990-09-12', '567890123', 'carlos.ramirez@hospital.com', 'Enfermero', 'MAT005', 'activo', '2025-11-27 14:30:20'),
-(12, 11111116, 'Ana', 'López', 'F', '1988-12-01', '678901234', 'ana.lopez@hospital.com', 'Pediatra', 'MAT006', 'activo', '2025-11-27 14:30:20'),
-(13, 29667666, 'Gilberto', 'Funes', 'M', '1999-05-07', '2445332211', 'Gilberto@gmail.com', 'Psicologo', 'MAT007', 'activo', '2026-06-02 14:18:55');
+INSERT INTO `medicos` (`id_medico`, `dni`, `nombre`, `apellido`, `sexo`, `fecha_nacimiento`, `telefono`, `localidad`, `correo_electronico`, `especialidad`, `matricula`, `estado`, `created_at`) VALUES
+(7, 11111111, 'Juan', 'Pérez', 'M', '1980-01-10', '123456789', 'x ai', 'juan.perez@hospital.com', 'Médico General', 'MAT001', 'activo', '2025-11-27 14:30:20'),
+(8, 11111112, 'Lucía', 'Fernández', 'F', '1985-03-15', '234567890', 'La Toma', 'lucia.fernandez@hospital.com', 'Médico General', 'MAT002', 'activo', '2025-11-27 14:30:20'),
+(9, 11111113, 'Laura', 'Gómez', 'F', '1978-07-20', '345678901', NULL, 'laura.gomez@hospital.com', 'Cardióloga', 'MAT003', 'activo', '2025-11-27 14:30:20'),
+(10, 11111114, 'Marcos', 'Santos', 'M', '1982-05-05', '456789012', NULL, 'marcos.santos@hospital.com', 'Cardiólogo', 'MAT004', 'activo', '2025-11-27 14:30:20'),
+(11, 11111115, 'Carlos', 'Ramírez', 'M', '1990-09-12', '567890123', NULL, 'carlos.ramirez@hospital.com', 'Enfermero', 'MAT005', 'activo', '2025-11-27 14:30:20'),
+(12, 11111116, 'Ana', 'López', 'F', '1988-12-01', '678901234', NULL, 'ana.lopez@hospital.com', 'Pediatra', 'MAT006', 'activo', '2025-11-27 14:30:20'),
+(13, 29667666, 'Gilberto', 'Funes', 'M', '1999-05-07', '2445332211', NULL, 'Gilberto@gmail.com', 'Psicologo', 'MAT007', 'activo', '2026-06-02 14:18:55'),
+(15, 46223454, 'naruto', 'Uzumaki', 'M', '1999-03-22', '2664557766', NULL, 'narutouzumaki@gmail.com', 'Cirujano', 'MAT-05', 'activo', '2026-06-28 16:45:24');
 
 -- --------------------------------------------------------
 
@@ -336,11 +345,16 @@ CREATE TABLE `pacientes` (
 --
 
 INSERT INTO `pacientes` (`dni`, `nombre`, `apellido`, `sexo`, `fecha_nacimiento`, `telefono`, `tel_emergencia`, `nombre_dueno`, `direccion`, `localidad`, `edad`, `created_at`, `activo`) VALUES
+(11111112, 'Lucia', 'Fernandez', 'F', '2000-06-02', '2665112233', NULL, NULL, NULL, 'La Toma', 26, '2026-07-02 19:36:45', 1),
+(11111116, 'Ana', 'López', 'F', '1988-12-01', '678901234', NULL, NULL, NULL, 'San Luis', 38, '2026-12-09 15:00:35', 1),
 (11223344, 'Abel', 'Pintos', 'M', '1984-03-11', '02664000000', '2664123441', 'Mamá de Abel', 'Mitre 222', 'Bahia Blanca', 41, '2025-11-26 21:08:10', 1),
+(27998765, 'Juan', 'Salinas', 'M', '1999-04-02', '2665776655', NULL, NULL, NULL, 'San Luis', 27, '2026-06-28 17:30:32', 1),
 (30123456, 'Juan', 'Perez', 'M', '1980-05-12', '2611234567', '2664009876', 'Elsa Castro', 'Calle Falsa 123', 'San Luis', 45, '2025-11-26 16:05:18', 0),
 (30987654, 'María', 'Gomez', 'F', '1992-11-30', '2617654321', NULL, NULL, 'Avenida Siempreviva 742', '', 0, '2025-11-26 16:05:18', 1),
 (35766234, 'Velen', 'Calles', 'F', '1999-06-07', '2664990999', '2664887788', 'Celena Gomez', 'Calle cualquiera 222', 'Buenos Aires', 26, '2026-02-21 16:56:02', 1),
 (39887456, 'lola', 'lopes', 'F', '0000-00-00', '2665667766', NULL, NULL, NULL, 'La Toma', 26, '2026-06-02 13:23:08', 1),
+(41990764, 'Manuelita', 'Peguajo', 'F', '2003-04-07', '2664885656', NULL, NULL, NULL, 'San Luis', 23, '2026-06-25 16:48:45', 1),
+(43221234, 'Joel', 'Rodriguez', 'M', '2004-04-04', '2665334422', NULL, NULL, NULL, 'Quijadas', 22, '2026-06-28 17:29:01', 1),
 (46332709, 'Maria Lourdes', 'Villegas', 'F', '2005-02-17', '02665112822', '2664112348', 'Romina Pereyra', 'Sarmiento 670', 'La Toma', 20, '2025-11-26 20:53:46', 1);
 
 --
@@ -402,7 +416,8 @@ INSERT INTO `turnos` (`id_turno`, `dni_paciente`, `id_medico`, `fecha_solicitada
 (1, 46332709, 7, '2025-11-27 18:32:08', '2025-11-30 14:00:00', 'pendiente', 'consulta', NULL, NULL, '2025-11-27 14:33:23'),
 (2, 11223344, 10, '2025-11-29 17:00:00', NULL, 'pendiente', 'dolor de pecho', NULL, NULL, '2025-11-27 14:35:26'),
 (3, 39887456, 13, '2026-06-03 17:00:00', NULL, 'pendiente', 'personales', NULL, NULL, '2026-06-02 14:26:07'),
-(4, 46332709, 8, '2026-07-03 18:30:00', NULL, 'pendiente', 'Mareos', NULL, NULL, '2026-06-24 18:32:43');
+(4, 46332709, 8, '2026-07-03 18:30:00', NULL, 'pendiente', 'Mareos', NULL, NULL, '2026-06-24 18:32:43'),
+(5, 43221234, 13, '2026-07-02 16:00:00', NULL, 'pendiente', 'Revison de brazo izquierdo por fractura', NULL, NULL, '2026-07-02 15:15:53');
 
 -- --------------------------------------------------------
 
@@ -416,6 +431,10 @@ CREATE TABLE `usuarios` (
   `password` varchar(255) NOT NULL,
   `nombre` varchar(100) NOT NULL,
   `apellido` varchar(100) NOT NULL,
+  `sexo` enum('M','F') DEFAULT NULL,
+  `fecha_nacimiento` date DEFAULT NULL,
+  `telefono` varchar(20) DEFAULT NULL,
+  `localidad` varchar(100) DEFAULT NULL,
   `dni` varchar(20) DEFAULT NULL,
   `matricula` varchar(50) DEFAULT NULL,
   `email` varchar(120) DEFAULT NULL,
@@ -428,10 +447,11 @@ CREATE TABLE `usuarios` (
 -- Volcado de datos para la tabla `usuarios`
 --
 
-INSERT INTO `usuarios` (`id_usuario`, `usuario`, `password`, `nombre`, `apellido`, `dni`, `matricula`, `email`, `id_rol`, `activo`, `created_at`) VALUES
-(6, 'Luu', '$2b$10$pI3Cd93HiEUT18k4eptAXOYgGDIQQsLJFgd/8yTnBt/Uf26A4Tx2W', 'Maria Lourdes', 'Villegas', '46332709', 'MAT-01', 'villegasmarialuly@gmail.com', 1, 1, '2026-06-02 13:22:06'),
-(9, 'Pollo', '$2b$10$hT8g4o5OpcI725eO4E/Vnu/jlkCwxm3BCsawQM0K.9G75o4/XHw1S', 'Pollito', 'Frito', '36225346', 'MAT-02', 'Pollofrito99@gmail.com', 5, 1, '2026-06-23 16:27:28'),
-(10, 'medico', '$2b$10$nHtsjS.AIeWe14gYUwATg.kkGvVqXM9QT1/AaT8BdxDOhvQhaXBpe', 'Medico', 'Medicado', '27663512', 'MAT-04', 'medicamento@gmail.com', 3, 1, '2026-06-24 17:12:22');
+INSERT INTO `usuarios` (`id_usuario`, `usuario`, `password`, `nombre`, `apellido`, `sexo`, `fecha_nacimiento`, `telefono`, `localidad`, `dni`, `matricula`, `email`, `id_rol`, `activo`, `created_at`) VALUES
+(6, 'Luu', '$2b$10$pI3Cd93HiEUT18k4eptAXOYgGDIQQsLJFgd/8yTnBt/Uf26A4Tx2W', 'Maria Lourdes', 'Villegas', 'F', NULL, NULL, NULL, '46332709', 'MAT-01', 'villegasmarialuly@gmail.com', 1, 1, '2026-06-02 13:22:06'),
+(9, 'Pollo', '$2b$10$hT8g4o5OpcI725eO4E/Vnu/jlkCwxm3BCsawQM0K.9G75o4/XHw1S', 'Pollito', 'Frito', NULL, NULL, NULL, NULL, '36225346', 'MAT-02', 'Pollofrito99@gmail.com', 5, 1, '2026-06-23 16:27:28'),
+(10, 'medico', '$2b$10$nHtsjS.AIeWe14gYUwATg.kkGvVqXM9QT1/AaT8BdxDOhvQhaXBpe', 'Medico', 'Medicado', NULL, NULL, NULL, NULL, '27663512', 'MAT-04', 'medicamento@gmail.com', 3, 1, '2026-06-24 17:12:22'),
+(12, 'naruto', '$2b$10$pOel05HSDTX/3.7oFIHwCu/GOCvZWUcdA6yJyG/WXnB/tD7eT5Smy', 'naruto', 'Uzumaki', NULL, NULL, NULL, NULL, '46223454', 'MAT-05', 'narutouzumaki@gmail.com', 3, 1, '2026-06-28 16:45:24');
 
 -- --------------------------------------------------------
 
@@ -581,7 +601,7 @@ ALTER TABLE `usuarios`
 -- AUTO_INCREMENT de la tabla `admisiones`
 --
 ALTER TABLE `admisiones`
-  MODIFY `id_admision` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id_admision` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT de la tabla `alas`
@@ -593,7 +613,7 @@ ALTER TABLE `alas`
 -- AUTO_INCREMENT de la tabla `altas`
 --
 ALTER TABLE `altas`
-  MODIFY `id_alta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_alta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `camas`
@@ -611,31 +631,31 @@ ALTER TABLE `codigos_roles`
 -- AUTO_INCREMENT de la tabla `emergencias`
 --
 ALTER TABLE `emergencias`
-  MODIFY `id_emergencia` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_emergencia` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `evaluacion_enfermeria`
 --
 ALTER TABLE `evaluacion_enfermeria`
-  MODIFY `id_eval_enf` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_eval_enf` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT de la tabla `evaluacion_medica`
 --
 ALTER TABLE `evaluacion_medica`
-  MODIFY `id_eval_med` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_eval_med` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `habitaciones`
 --
 ALTER TABLE `habitaciones`
-  MODIFY `id_habitacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id_habitacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT de la tabla `medicos`
 --
 ALTER TABLE `medicos`
-  MODIFY `id_medico` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id_medico` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT de la tabla `roles`
@@ -647,13 +667,13 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT de la tabla `turnos`
 --
 ALTER TABLE `turnos`
-  MODIFY `id_turno` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_turno` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de la tabla `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- Restricciones para tablas volcadas

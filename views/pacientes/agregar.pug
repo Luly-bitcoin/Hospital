@@ -1,3 +1,4 @@
+
 doctype html
 html(lang="es")
     head
@@ -7,76 +8,162 @@ html(lang="es")
 
         link(rel="stylesheet" href="/css/style.css")
 
-    body
-
+    body.nuevo-paciente
         .contenedor
+            .card.card-nuevo-paciente
+                .encabezado-paciente 
+                    h1 Nuevo Paciente
 
-            .card
+                    if(error)
+                        p.mensaje-error= error
 
-                h1 Nuevo Paciente
+                    form#form-paciente(action="/pacientes/nuevo" method="POST")
 
-                if(error)
-                    p.mensaje-error= error
+                        .grupo
+                            label(for="dni") DNI
 
-                form(action="/pacientes/nuevo" method="POST")
+                            .busqueda-dni
+                                input#dni(
+                                    type="number"
+                                    name="dni"
+                                    placeholder="Ingrese el DNI"
+                                    required
+                                )
 
-                    .grupo
-                        label DNI
-                        input(
-                            type="number"
-                            name="dni"
-                            required
-                        )
+                                button.btn.btn-primary-btn-buscar(
+                                    type="button"
+                                    onclick="buscarDNI()"
+                                ) 
+                                    | Buscar persona
 
-                    .grupo
-                        label Nombre
-                        input(
-                            type="text"
-                            name="nombre"
-                            required
-                        )
+                            p#resultado-busqueda.mensaje-busqueda
 
-                    .grupo
-                        label Apellido
-                        input(
-                            type="text"
-                            name="apellido"
-                            required
-                        )
+                        .grupo
+                            label(for="nombre") Nombre
+                            input#nombre(
+                                type="text"
+                                name="nombre"
+                                required
+                            )
 
-                    .grupo
-                        label Sexo
+                        .grupo
+                            label(for="apellido") Apellido
+                            input#apellido(
+                                type="text"
+                                name="apellido"
+                                required
+                            )
 
-                        select(name="sexo")
-                            option(value="M") Masculino
-                            option(value="F") Femenino
+                        .grupo
+                            label(for="sexo") Sexo
+                            select#sexo(name="sexo")
+                                option(value="") Seleccionar
+                                option(value="M") Masculino
+                                option(value="F") Femenino
 
-                    .grupo
-                        label Fecha de nacimiento
+                        .grupo
+                            label(for="fecha_nacimiento") Fecha de nacimiento
+                            input#fecha_nacimiento(
+                                type="date"
+                                name="fecha_nacimiento"
+                            )
 
-                        input(
-                            type="date"
-                            name="fecha_nacimiento"
-                        )
+                        .grupo
+                            label(for="telefono") Teléfono
+                            input#telefono(
+                                type="text"
+                                name="telefono"
+                            )
 
-                    .grupo
-                        label Teléfono
+                        .grupo
+                            label(for="localidad") Localidad
+                            input#localidad(
+                                type="text"
+                                name="localidad"
+                            )
+                        
+                        .acciones-paciente 
+                            button.btn.btn-primary.btn-guardar(type="submit")
+                                | Guardar Paciente
 
-                        input(
-                            type="text"
-                            name="telefono"
-                        )
+                            a.btn.btn-danger(href="/pacientes")
+                                | Cancelar
 
-                    .grupo
-                        label Localidad
+        script.
+            async function buscarDNI() {
+                const dni = document.getElementById("dni").value;
+                const resultado = document.getElementById("resultado-busqueda");
+                const boton = document.querySelector(".busqueda-dni button");
+                const formulario = document.getElementById("form-paciente");
 
-                        input(
-                            type="text"
-                            name="localidad"
-                        )
+                if (!dni) {
+                    resultado.textContent = "Ingresá un DNI para realizar la búsqueda.";
+                    resultado.className = "mensaje-busqueda error";
+                    return;
+                }
 
-                    button.btn.btn-circle.btn-primary(type="submit")
-                        | Guardar Paciente
+                boton.disabled = true;
+                boton.textContent = "Buscando...";
+                resultado.textContent = "";
 
-                    a.btn.btn-circle.btn-danger(href="/pacientes")
-                        | Cancelar
+                try {
+                    const respuesta = await fetch(
+                        "/pacientes/buscar-dni/" + encodeURIComponent(dni)
+                    );
+
+                    const datos = await respuesta.json();
+
+                    if (!respuesta.ok) {
+                        throw new Error(datos.mensaje || "No se pudo realizar la búsqueda.");
+                    }
+
+                    if (datos.yaEsPaciente) {
+                        resultado.textContent = datos.mensaje;
+                        resultado.className = "mensaje-busqueda error";
+
+                        formulario.querySelector('button[type="submit"]').disabled = true;
+                        return;
+                    }
+
+                    formulario.querySelector('button[type="submit"]').disabled = false;
+
+                    if (!datos.encontrado) {
+                        resultado.textContent = datos.mensaje;
+                        resultado.className = "mensaje-busqueda aviso";
+                        return;
+                    }
+
+                    const persona = datos.persona;
+
+                    document.getElementById("nombre").value = persona.nombre || "";
+                    document.getElementById("apellido").value = persona.apellido || "";
+                    document.getElementById("sexo").value = persona.sexo || "";
+                    document.getElementById("telefono").value = persona.telefono || "";
+                    document.getElementById("localidad").value = persona.localidad || "";
+
+                    if (persona.fecha_nacimiento) {
+                        const fecha = String(persona.fecha_nacimiento).slice(0, 10);
+                        document.getElementById("fecha_nacimiento").value = fecha;
+                    } else {
+                        document.getElementById("fecha_nacimiento").value = "";
+                    }
+
+                    resultado.textContent = datos.mensaje + " Origen: " + datos.origen + ".";
+                    resultado.className = "mensaje-busqueda exito";
+
+                } catch (error) {
+                    resultado.textContent = error.message;
+                    resultado.className = "mensaje-busqueda error";
+
+                } finally {
+                    boton.disabled = false;
+                    boton.textContent = "Buscar";
+                }
+            }
+
+            document.getElementById("dni").addEventListener("input", function() {
+                document.getElementById("form-paciente")
+                    .querySelector('button[type="submit"]').disabled = false;
+
+                document.getElementById("resultado-busqueda").textContent = "";
+            });

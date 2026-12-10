@@ -258,7 +258,17 @@ config/db.js
 
 node app.js
 
+- Rol ADMIN
+Usuario: Luu
+Contraseña:1234
 
+- Rol LIMPIEZA
+Usuario: pollo
+Contraseña: 12345
+
+- Rol Medico
+Usuario: naruto 
+Contraseña: naruto 
 
 Autor
 

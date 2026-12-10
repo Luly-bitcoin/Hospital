@@ -144,3 +144,35 @@ h1{
     background:#2196f3;
     color:white;
 }
+
+.mensaje-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 15px;
+    margin: 15px 0 20px;
+    background: #fff0f0;
+    border: 1px solid #f2bcbc;
+    border-left: 4px solid #dc3545;
+    border-radius: 8px;
+    color: #b4232f;
+    font-size: 14px;
+    font-weight: 600;
+    animation: aparecerError .3s ease;
+}
+
+.icono-error {
+    font-size: 18px;
+}
+
+@keyframes aparecerError {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

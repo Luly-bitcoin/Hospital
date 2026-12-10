@@ -143,3 +143,105 @@ export const editarPaciente = async (req, res) => {
 
     res.redirect("/pacientes");
 };
+
+
+export const buscarPersonaPorDni = async (req, res) => {
+    try {
+        const { dni } = req.params;
+
+        if (!validarDNI(dni)) {
+            return res.status(400).json({
+                encontrado: false,
+                mensaje: "El DNI ingresado no es válido."
+            });
+        }
+
+        const [pacientes] = await pool.query(`
+            SELECT
+                dni,
+                nombre,
+                apellido,
+                sexo,
+                fecha_nacimiento,
+                telefono,
+                localidad
+            FROM pacientes
+            WHERE dni = ?
+        `, [dni]);
+
+        if (pacientes.length > 0) {
+            return res.json({
+                encontrado: true,
+                yaEsPaciente: true,
+                mensaje: "Esta persona ya está registrada como paciente."
+            });
+        }
+
+        const [medicos] = await pool.query(`
+            SELECT
+                dni,
+                nombre,
+                apellido,
+                sexo,
+                fecha_nacimiento,
+                telefono,
+                localidad
+            FROM medicos
+            WHERE dni = ?
+        `, [dni]);
+
+        const [usuarios] = await pool.query(`
+            SELECT
+                dni,
+                nombre,
+                apellido,
+                sexo,
+                fecha_nacimiento,
+                telefono,
+                localidad
+            FROM usuarios
+            WHERE dni = ?
+        `, [dni]);
+
+        const medico = medicos[0];
+        const usuario = usuarios[0];
+
+        if (!medico && !usuario) {
+            return res.json({
+                encontrado: false,
+                yaEsPaciente: false,
+                mensaje: "No encontramos a esta persona. Podés completar sus datos manualmente."
+            });
+        }
+
+        const persona = {
+            dni,
+            nombre: medico?.nombre || usuario?.nombre || "",
+            apellido: medico?.apellido || usuario?.apellido || "",
+            sexo: medico?.sexo || usuario?.sexo || "",
+            fecha_nacimiento: medico?.fecha_nacimiento || usuario?.fecha_nacimiento || "",
+            telefono: medico?.telefono || usuario?.telefono || "",
+            localidad: medico?.localidad || usuario?.localidad || ""
+        };
+
+        return res.json({
+            encontrado: true,
+            yaEsPaciente: false,
+            origen: medico && usuario
+                ? "médico y usuario"
+                : medico
+                    ? "médico"
+                    : "usuario",
+            mensaje: "Persona encontrada. Se completaron sus datos.",
+            persona
+        });
+
+    } catch (error) {
+        console.error("Error al buscar persona por DNI:", error);
+
+        return res.status(500).json({
+            encontrado: false,
+            mensaje: "Ocurrió un error al buscar el DNI."
+        });
+    }
+};

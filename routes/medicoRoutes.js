@@ -3,7 +3,8 @@ import { Router } from "express";
 import {
     listarPacientes,
     mostrarEvaluacion,
-    guardarEvaluacion
+    guardarEvaluacion,
+    verHistorial
 } from "../controllers/medicoController.js";
 
 import { verificarSesion, permitirRoles } from "../middlewares/authMiddlewares.js";

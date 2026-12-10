@@ -1,0 +1,74 @@
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+
+        title Historial de Admisiones
+
+        link(rel="stylesheet" href="/css/style.css")
+
+    body
+
+        include ../header
+
+        .contenedor
+
+            a.btn.btn-circle.btn-primary(href="/admisiones")
+                | Volver
+
+            main.contenido
+
+                h1 Historial de Admisiones
+
+                .busqueda
+                    input(
+                        type="text"
+                        id="buscarPacienteHistorial"
+                        placeholder="Buscar paciente internado..."
+                    )
+
+                .tabla-container
+
+                    table
+
+                        thead
+
+                            tr
+                                th ID
+                                th Paciente
+                                th Fecha Ingreso
+                                th Fecha Egreso
+                                th Estado
+                                th Cama
+
+                        tbody#tablaHistorial
+
+                            each admision in admisiones
+
+                                tr
+
+                                    td= admision.id_admision
+
+                                    td
+                                        strong= admision.apellido
+                                        | , #{admision.nombre}
+
+                                    td= admision.fecha_ingreso_formateada
+
+                                    td
+                                        if admision.fecha_egreso
+                                            = admision.fecha_egreso_formateada
+                                        else
+                                            | En curso
+
+                                    td
+
+                                        span(
+                                            class=`estado ${admision.estado}`
+                                        )
+                                            = admision.estado
+
+                                    td= admision.codigo
+
+        script(src="/js/admisionesHistorial.js")

@@ -35,62 +35,79 @@ export const verHistorial = async (req, res) => {
 
     const dni = req.params.dni;
 
+    // Buscar paciente
     const [pacienteRows] = await pool.query(
-        `SELECT * FROM pacientes WHERE dni=?`,
+        `SELECT * FROM pacientes WHERE dni = ?`,
         [dni]
     );
 
+    if (pacienteRows.length === 0) {
+        return res.status(404).send("Paciente no encontrado");
+    }
+
     const paciente = pacienteRows[0];
 
+    // Buscar internaciones
     const [internaciones] = await pool.query(`
         SELECT
             a.*,
-
-            ee.antecedentes,
-            ee.alergias,
-            ee.medicamentos,
-            ee.motivo_internacion,
-            ee.signos_vitales_temp,
-            ee.signos_vitales_fc,
-            ee.signos_vitales_fr,
-            ee.signos_vitales_pa,
-
-            em.diagnostico,
-            em.estudios,
-            em.tratamiento,
-            em.evolucion,
-
             al.fecha_alta,
             al.indicaciones
-
         FROM admisiones a
-
-        LEFT JOIN evaluacion_enfermeria ee
-            ON ee.id_admision = a.id_admision
-
-        LEFT JOIN evaluacion_medica em
-            ON em.id_admision = a.id_admision
-
         LEFT JOIN altas al
             ON al.id_admision = a.id_admision
-
         WHERE a.dni_paciente = ?
-
         ORDER BY a.fecha_ingreso DESC
-    `,[dni]);
+    `, [dni]);
 
+    // Buscar evaluaciones de enfermería
+    const [evaluacionesEnfermeria] = await pool.query(`
+        SELECT *
+        FROM evaluacion_enfermeria
+        WHERE id_admision IN (
+            SELECT id_admision
+            FROM admisiones
+            WHERE dni_paciente = ?
+        )
+        ORDER BY fecha_registro DESC
+    `, [dni]);
+
+    // Buscar evaluaciones médicas
+    const [evaluacionesMedicas] = await pool.query(`
+        SELECT *
+        FROM evaluacion_medica
+        WHERE id_admision IN (
+            SELECT id_admision
+            FROM admisiones
+            WHERE dni_paciente = ?
+        )
+        ORDER BY fecha_registro DESC
+    `, [dni]);
+
+    // Asociar las evaluaciones a cada internación
     internaciones.forEach(item => {
 
-        item.fecha_ingreso = formatearFecha(item.fecha_ingreso);
+        item.fecha_ingreso_formateada = formatearFecha(item.fecha_ingreso);
         item.fecha_alta = formatearFecha(item.fecha_alta);
+
+        item.evaluaciones_enfermeria = evaluacionesEnfermeria
+            .filter(e => e.id_admision === item.id_admision)
+            .map(e => ({
+                ...e,
+                fecha_formateada: formatearFecha(e.fecha_registro)
+            }));
+
+        item.evaluaciones_medicas = evaluacionesMedicas
+            .filter(e => e.id_admision === item.id_admision)
+            .map(e => ({
+                ...e,
+                fecha_formateada: formatearFecha(e.fecha_registro)
+            }));
 
     });
 
-    res.render(
-        "historial/ver",
-        {
-            paciente,
-            internaciones
-        }
-    );
+    res.render("historial/ver", {
+        paciente,
+        internaciones
+    });
 };

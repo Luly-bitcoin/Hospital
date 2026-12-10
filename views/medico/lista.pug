@@ -1,3 +1,4 @@
+
 doctype html
 html
     head
@@ -16,15 +17,23 @@ html
 
             h1 Pacientes Internados
 
+            .busqueda
+                input(
+                    type="text"
+                    class="buscarPaciente"
+                    placeholder="Buscar paciente..."
+                )
+
             .tabla-card
 
-                table
+                table.tabla-buscable
 
                     thead
                         tr
                             th ID
                             th Paciente
                             th Fecha Ingreso
+                            th Evaluaciones Médicas
                             th Acción
 
                     tbody
@@ -34,12 +43,28 @@ html
                             tr
                                 td= paciente.id_admision
 
-                                td= paciente.apellido + ", " + paciente.nombre
+                                td= paciente.apellido + " " + paciente.nombre
 
                                 td= paciente.fecha_formateada
 
                                 td
+                                    if paciente.total_evaluaciones > 0
+                                        a.estado-evaluado(
+                                            href="/historial/" + paciente.dni
+                                            title="Ver evaluaciones medicas"
+                                        )
+                                            | #{paciente.total_evaluaciones} registradas
+                                    else
+                                        span.estado-pendiente
+                                            | Sin evaluaciones
+
+                                td
                                     a.btn-accion(
-                                        href=`/medico/evaluar/${paciente.id_admision}`
+                                        href="/medico/evaluar/" + paciente.id_admision
                                     )
-                                        | Evaluar
+                                        if paciente.total_evaluaciones > 0
+                                            | + Nueva evaluación
+                                        else
+                                            | Primera evaluación
+
+        script(src="/js/busquedaPacientes.js")

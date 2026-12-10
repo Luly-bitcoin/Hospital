@@ -1,0 +1,161 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Historial de Turnos
+
+        link(rel="stylesheet" href="/css/style.css")
+
+    body.lista-turnos
+
+        .contenedor
+
+            .historial-encabezado
+
+                div
+                    h1 Historial de Turnos
+                    p Consultá los turnos anteriores registrados en el hospital.
+
+                .acciones
+                    a.btn.btn-circle.btn-secondary(href="/turnos")
+                        | Volver a Turnos
+
+                    a.btn.btn-circle.btn-success(href="/turnos/nuevo")
+                        | + Nuevo Turno
+
+            .filtros-historial
+
+                h2 Buscar y filtrar turnos
+
+                form(action="/turnos/historial" method="GET")
+
+                    .buscador-historial
+                        label(for="buscar") Paciente o médico
+
+                        input(
+                            type="text"
+                            id="buscar"
+                            name="buscar"
+                            value=buscar
+                            placeholder="Nombre, apellido o DNI..."
+                        )
+
+                    .filtros-secundarios
+
+                        .grupo
+                            label(for="desde") Fecha desde
+                            input(
+                                type="date"
+                                id="desde"
+                                name="desde"
+                                value=desde
+                            )
+
+                        .grupo
+                            label(for="hasta") Fecha hasta
+                            input(
+                                type="date"
+                                id="hasta"
+                                name="hasta"
+                                value=hasta
+                            )
+
+                        .grupo
+                            label(for="orden") Ordenar por
+                            select(name="orden" id="orden")
+                                option(
+                                    value="recientes"
+                                    selected=orden === "recientes"
+                                ) Más recientes primero
+
+                                option(
+                                    value="antiguos"
+                                    selected=orden === "antiguos"
+                                ) Más antiguos primero
+
+                    .acciones-filtros
+
+                        button.btn.btn-primary(type="submit")
+                            | Aplicar filtros
+
+                        a.btn.btn-secondary(href="/turnos/historial")
+                            | Limpiar filtros
+
+            .resumen-historial
+
+                .resumen-dato
+                    span Turnos encontrados
+                    strong= totalTurnos
+
+                .resumen-dato
+                    span Orden actual
+                    strong= orden === "antiguos" ? "Más antiguos primero" : "Más recientes primero"
+
+                .resumen-dato
+                    span Página
+                    strong= totalPaginas > 0 ? paginaActual + " de " + totalPaginas : "Sin resultados"
+
+            .tabla-card
+
+                h2 Registro histórico
+
+                table
+                    thead
+                        tr
+                            th Fecha
+                            th Hora
+                            th Paciente
+                            th DNI Paciente
+                            th Médico
+                            th DNI Médico
+                            th Motivo
+
+                    tbody
+
+                        each turno in turnos
+                            tr
+                                td= turno.fecha_formateada
+
+                                td= turno.hora_formateada + " hs"
+
+                                td= turno.paciente_apellido + " " + turno.paciente_nombre
+
+                                td= turno.paciente_dni
+
+                                td= turno.medico_apellido + " " + turno.medico_nombre
+
+                                td= turno.medico_dni
+
+                                td= turno.motivo || "Sin especificar"
+
+                        else
+                            tr
+                                td.mensaje-sin-resultados(colspan="7")
+                                    | No se encontraron turnos con los filtros seleccionados.
+
+                if totalTurnos > 0
+
+                    .paginacion-historial
+
+                        if paginaAnteriorUrl
+                            a.btn.btn-secondary(href=paginaAnteriorUrl)
+                                | ← Anterior
+                        else
+                            span.btn.btn-secondary.paginacion-deshabilitada
+                                | ← Anterior
+
+                        .paginacion-info
+                            span Página #{paginaActual} de #{totalPaginas}
+
+                        if paginaSiguienteUrl
+                            a.btn.btn-primary(href=paginaSiguienteUrl)
+                                | Siguiente →
+                        else
+                            span.btn.btn-secondary.paginacion-deshabilitada
+                                | Siguiente →
+
+                    p.resultados-info
+                        | Mostrando #{turnos.length} de #{totalTurnos} turnos.
+                        | Cada página contiene hasta 10 registros.

@@ -1,34 +1,45 @@
 import pool from "../config/db.js";
 
+
 export const listarPacientesInternados = async (req, res) => {
 
     const [pacientes] = await pool.query(`
         SELECT
             a.id_admision,
+            p.dni,
             p.nombre,
             p.apellido,
             a.fecha_ingreso,
-            a.estado
+            a.estado,
+            COUNT(e.id_admision) AS total_evaluaciones
         FROM admisiones a
         JOIN pacientes p
             ON p.dni = a.dni_paciente
         LEFT JOIN evaluacion_enfermeria e
             ON e.id_admision = a.id_admision
         WHERE a.estado = 'activa'
-        AND e.id_admision IS NULL
+        GROUP BY
+            a.id_admision,
+            p.nombre,
+            p.apellido,
+            a.fecha_ingreso,
+            a.estado
+        ORDER BY a.fecha_ingreso DESC
     `);
+
     pacientes.forEach(paciente => {
 
         const fecha = new Date(paciente.fecha_ingreso);
 
         paciente.fecha_formateada =
-            fecha.toLocaleDateString('es-AR') +
+            fecha.toLocaleDateString("es-AR") +
             " - " +
-            fecha.toLocaleTimeString('es-AR', {
-                hour: '2-digit',
-                minute: '2-digit'
+            fecha.toLocaleTimeString("es-AR", {
+                hour: "2-digit",
+                minute: "2-digit"
             }) +
             " hs";
+
     });
 
     res.render("enfermeria/lista", {

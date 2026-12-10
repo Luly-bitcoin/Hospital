@@ -1,15 +1,35 @@
+
 doctype html
 html(lang="es")
     head
         meta(charset="UTF-8")
-        title Acceso Denegado
-        link(rel="stylesheet", href="/css/dashboard.css")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Acceso Denegado - HIS Hospital
+        link(rel="stylesheet" href="/css/dashboard.css")
 
-    body
+    body.acceso-denegado
 
-        h1 Acceso Denegado
+        main.contenedor-error
 
-        p No tiene permisos para acceder a esta sección.
+            .tarjeta-error
 
-        a(href="/dashboard")
-            | Volver al Dashboard
+                .icono-restringido
+                    span 🔒
+
+                span.etiqueta-error
+                    | ACCESO RESTRINGIDO
+
+                h1 Acceso Denegado
+
+                p.mensaje-error
+                    | No tenés permisos para acceder a esta sección.
+
+                p.detalle-error
+                    | Tu rol de usuario no cuenta con autorización para visualizar este contenido.
+
+                a.btn-volver(href="/dashboard")
+                    span ←
+                    | Volver al Dashboard
+
+                .pie-error
+                    | HIS Hospital · Sistema de Gestión Hospitalaria

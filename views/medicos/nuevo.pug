@@ -1,89 +1,67 @@
+
 doctype html
-html
+html(lang="es")
     head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
         title Nuevo Médico
 
-        link(
-            rel="stylesheet"
-            href="/css/style.css"
-        )
+        link(rel="stylesheet" href="/css/style.css")
 
     body
-
         .form-card
+            h1.titulo Registrar Médico
 
-            h1 Registrar Médico
+            p.paciente Ingrese los datos personales y profesionales del médico.
 
-            .grupo
+            form(action="/medicos/guardar" method="POST")
+                .fila
+                    .grupo
+                        label(for="dni") DNI
+                        input#dni(type="number" name="dni" placeholder="Ingrese DNI" required)
 
-                form(
-                    action="/medicos/guardar"
-                    method="POST"
-                )
+                    .grupo
+                        label(for="matricula") Matrícula
+                        input#matricula(type="text" name="matricula" placeholder="Ingrese matrícula" required)
 
-                    label DNI
-                    input(
-                        type="number"
-                        name="dni"
-                        required
-                    )
+                .fila
+                    .grupo
+                        label(for="nombre") Nombre
+                        input#nombre(type="text" name="nombre" placeholder="Ingrese nombre" required)
 
-                    label Nombre
-                    input(
-                        type="text"
-                        name="nombre"
-                        required
-                    )
+                    .grupo
+                        label(for="apellido") Apellido
+                        input#apellido(type="text" name="apellido" placeholder="Ingrese apellido" required)
 
-                    label Apellido
-                    input(
-                        type="text"
-                        name="apellido"
-                        required
-                    )
+                .fila
+                    .grupo
+                        label(for="sexo") Sexo
+                        select#sexo(name="sexo" required)
+                            option(value="") Seleccionar
+                            option(value="M") Masculino
+                            option(value="F") Femenino
 
-                    label Sexo
+                    .grupo
+                        label(for="fecha_nacimiento") Fecha de nacimiento
+                        input#fecha_nacimiento(type="date" name="fecha_nacimiento")
 
-                    select(
-                        name="sexo"
-                    )
-                        option(value="M") Masculino
-                        option(value="F") Femenino
+                .fila
+                    .grupo
+                        label(for="telefono") Teléfono
+                        input#telefono(type="text" name="telefono" placeholder="Ingrese teléfono")
 
-                    label Fecha de Nacimiento
+                    .grupo
+                        label(for="localidad") Localidad
+                        input#localidad(type="text" name="localidad" placeholder="Ingrese localidad")
 
-                    input(
-                        type="date"
-                        name="fecha_nacimiento"
-                    )
+                .grupo
+                    label(for="correo_electronico") Correo electrónico
+                    input#correo_electronico(type="email" name="correo_electronico" placeholder="correo@hospital.com")
 
-                    label Teléfono
+                .grupo
+                    label(for="especialidad") Especialidad
+                    input#especialidad(type="text" name="especialidad" placeholder="Ej: Cardiología")
 
-                    input(
-                        type="text"
-                        name="telefono"
-                    )
-
-                    label Correo Electrónico
-
-                    input(
-                        type="email"
-                        name="correo_electronico"
-                    )
-
-                    label Especialidad
-
-                    input(
-                        type="text"
-                        name="especialidad"
-                    )
-
-                    label Matrícula
-
-                    input(
-                        type="text"
-                        name="matricula"
-                    )
-
-                    button.btn.btn-full.btn-success(type="submit")
-                        | Guardar Médico
+                .acciones
+                    button.btn.btn-success(type="submit") Guardar Médico
+                    a.btn.btn-secondary(href="/medicos") Cancelar

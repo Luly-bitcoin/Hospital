@@ -1,69 +1,149 @@
+
 doctype html
 html(lang="es")
     head
         meta(charset="UTF-8")
         meta(name="viewport" content="width=device-width, initial-scale=1.0")
-
         title Nueva Admisión
-
         link(rel="stylesheet" href="/css/style.css")
 
     body
+        include ../header
 
-        .contenedor
+        .contenedor.nueva-admision
 
             a.btn.btn-circle.btn-primary(href="/admisiones")
                 | ← Volver
 
             main.contenido
-
                 .form-card
 
                     h1 Nueva Admisión
+                    p.subtitulo-admision
+                        | Completá los datos para registrar una nueva internación.
 
-                    form(
-                        action="/admisiones/nueva"
-                        method="POST"
-                    )
+                    form(action="/admisiones/nueva" method="POST")
 
-                        .grupo
+                        .grupo.grupo-selector
 
-                            label Paciente
+                            label(for="buscarPacienteAdmision")
+                                | Buscar paciente
 
-                            select(name="dni_paciente" required)
+                            input(
+                                type="text"
+                                id="buscarPacienteAdmision"
+                                placeholder="Buscar por DNI, nombre o apellido..."
+                                autocomplete="off"
+                            )
 
-                                option(value="")
-                                    | Seleccionar paciente
-
+                            .opciones-pacientes
                                 each paciente in pacientes
+                                    label.opcion-paciente(
+                                        data-busqueda=(paciente.dni + " " + paciente.nombre + " " + paciente.apellido).toLowerCase()
+                                    )
+                                        input(
+                                            type="radio"
+                                            name="dni_paciente"
+                                            value=paciente.dni
+                                            data-sexo=paciente.sexo
+                                            required
+                                        )
 
-                                    option(value=paciente.dni)
-                                        = paciente.dni + " - " + paciente.apellido + ", " + paciente.nombre
+                                        span
+                                            strong= paciente.apellido + ", " + paciente.nombre
+                                            small= "DNI: " + paciente.dni
+
+                            p#sinPacientes.sin-coincidencias(style="display:none")
+                                | No se encontraron pacientes.
+
+                            if pacientes.length === 0
+                                p.sin-coincidencias
+                                    | No hay pacientes disponibles para internar.
 
                         .grupo
-
-                            label Motivo de ingreso
+                            label(for="motivo")
+                                | Motivo de ingreso
 
                             textarea(
                                 name="motivo"
+                                id="motivo"
                                 rows="4"
+                                placeholder="Describí el motivo de la internación..."
                                 required
                             )
 
-                        .grupo
+                        .grupo.grupo-camas
 
-                            label Cama disponible
+                            label
+                                | Seleccionar cama disponible
 
-                            select(name="id_cama" required)
+                            p.ayuda-camas
+                                | Primero seleccioná un paciente para cargar las camas compatibles.
 
-                                option(value="")
-                                    | Seleccionar cama
+                            #mensajeSeleccionPaciente.sin-coincidencias
+                                | Seleccioná un paciente para visualizar las camas disponibles.
 
-                                each cama in camas
+                            #contenedorCamas(style="display:none")
 
-                                    option(value=cama.id_cama)
-                                        = cama.codigo
-                    
+                                if alas.length > 0
 
-                        button.btn.btn-circle.btn-success(type="submit")
+                                    .alas-disponibles
+                                        each ala in alas
+                                            details.ala-desplegable
+                                                summary.ala-titulo
+                                                    span= ala.nombre
+                                                    small= ala.habitaciones.length + " habitaciones disponibles"
+
+                                                .habitaciones-disponibles
+                                                    each habitacion in ala.habitaciones
+
+                                                        details.habitacion-desplegable(
+                                                            data-sexos-ocupantes=habitacion.sexos_ocupantes
+                                                        )
+
+                                                            summary.habitacion-titulo
+                                                                span
+                                                                    strong= "Habitación " + habitacion.numero
+
+                                                                    if habitacion.piso
+                                                                        small= "Piso: " + habitacion.piso
+
+                                                                small= habitacion.camas.length + " camas libres"
+
+                                                            .opciones-camas
+
+                                                                p.aviso-sexo(style="display:none")
+                                                                    | Esta habitación ya tiene un paciente de sexo diferente.
+
+                                                                each cama in habitacion.camas
+                                                                    label.opcion-cama
+                                                                        input(
+                                                                            type="radio"
+                                                                            name="id_cama"
+                                                                            value=cama.id_cama
+                                                                            required
+                                                                        )
+
+                                                                        .contenido-cama
+                                                                            span.icono-cama
+                                                                                | 🛏️
+
+                                                                            strong= cama.codigo
+
+                                                                            small
+                                                                                | Libre
+
+                            #mensajeSinCamas.sin-camas(style="display:none")
+                                | No hay camas disponibles para el sexo del paciente seleccionado.
+
+                            if alas.length === 0
+                                p.sin-camas
+                                    | No hay camas disponibles en este momento.
+
+                        button.btn.btn-circle.btn-success(
+                            type="submit"
+                            disabled=(alas.length === 0 || pacientes.length === 0)
+                        )
                             | Guardar Admisión
+
+        script(src="/js/admisiones.js")

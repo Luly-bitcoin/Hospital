@@ -1,0 +1,161 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Información del Médico
+
+        link(rel="stylesheet" href="/css/style.css")
+
+    body
+        include ../header
+
+        .contenedor
+
+            .acciones
+                a.btn.btn-circle.btn-primary(href="/medicos")
+                    | Volver a Médicos
+
+                a.btn.btn-circle.btn-success(href="/medicos/editar/" + medico.dni)
+                    | Editar Médico
+
+            .perfil-medico
+
+                .perfil-encabezado
+                    .perfil-identidad
+                        .perfil-avatar
+                            | #{medico.nombre.charAt(0)}#{medico.apellido.charAt(0)}
+
+                        .perfil-titulo
+                            h1= medico.nombre + " " + medico.apellido
+
+                            p= medico.especialidad || 'Especialidad no registrada'
+
+                            span DNI: #{medico.dni}
+
+                    .perfil-estado
+                        if medico.estado == "activo"
+                            span.estado-activo
+                                | ● Activo
+                        else
+                            span.estado-inactivo
+                                | ● Inactivo
+
+                h2 Actividad en el hospital
+
+                .estadisticas-medico
+
+                    .estadistica-card
+                        .estadistica-icono
+                            | 👥
+                        .estadistica-info
+                            h3= estadisticas.pacientesAtendidos || 0
+                            p Pacientes atendidos
+
+                    .estadistica-card
+                        .estadistica-icono
+                            | 📅
+                        .estadistica-info
+                            h3= estadisticas.turnosPendientes || 0
+                            p Turnos pendientes
+
+                    .estadistica-card
+                        .estadistica-icono
+                            | ✓
+                        .estadistica-info
+                            h3= estadisticas.turnosRealizados || 0
+                            p Turnos realizados
+
+                    .estadistica-card
+                        .estadistica-icono
+                            | 🕒
+                        .estadistica-info
+                            h3= estadisticas.turnosHoy || 0
+                            p Turnos para hoy
+
+                .seccion-perfil
+                    h2 Información personal
+
+                    .datos-grid
+
+                        .dato
+                            span.dato-label DNI
+                            strong= medico.dni
+
+                        .dato
+                            span.dato-label Nombre
+                            strong= medico.nombre
+
+                        .dato
+                            span.dato-label Apellido
+                            strong= medico.apellido
+
+                        .dato
+                            span.dato-label Sexo
+                            strong= medico.sexo === 'M' ? 'Masculino' : medico.sexo === 'F' ? 'Femenino' : 'No registrado'
+
+                        .dato
+                            span.dato-label Fecha de nacimiento
+                            strong= medico.fecha_nacimiento_formateada || 'No registrada'
+
+                        .dato
+                            span.dato-label Teléfono
+                            strong= medico.telefono || 'No registrado'
+
+                        .dato
+                            span.dato-label Correo electrónico
+                            strong= medico.correo_electronico || 'No registrado'
+
+                        .dato
+                            span.dato-label Localidad
+                            strong= medico.localidad || 'No registrada'
+
+                .seccion-perfil
+                    h2 Información profesional
+
+                    .datos-grid
+
+                        .dato
+                            span.dato-label Especialidad
+                            strong= medico.especialidad || 'No registrada'
+
+                        .dato
+                            span.dato-label Matrícula profesional
+                            strong= medico.matricula || 'No registrada'
+
+                        .dato
+                            span.dato-label Estado laboral
+                            if medico.estado == "activo"
+                                strong.texto-activo Médico activo
+                            else
+                                strong.texto-inactivo Médico inactivo
+
+                .seccion-perfil
+                    h2 Próximos turnos
+
+                    if turnos && turnos.length > 0
+                        .tabla-container
+                            table
+                                thead
+                                    tr
+                                        th Fecha
+                                        th Hora
+                                        th Paciente
+                                        th Motivo
+                                        th Estado
+
+                                tbody
+                                    each turno in turnos
+                                        tr
+                                            td= turno.fecha
+                                            td= turno.hora
+                                            td= turno.paciente
+                                            td= turno.motivo || '-'
+                                            td
+                                                span= turno.estado
+
+                    else
+                        .mensaje-vacio
+                            p Este médico no tiene turnos próximos registrados.
+

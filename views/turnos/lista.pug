@@ -1,30 +1,30 @@
+
 doctype html
-html
+html(lang="es")
     head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
         title Turnos
 
-        link(
-            rel="stylesheet"
-            href="/css/style.css"
-        )
+        link(rel="stylesheet" href="/css/style.css")
 
     body.lista-turnos
-    
+
         .contenedor
 
             h1 Gestión de Turnos
 
             .acciones
 
-                a.btn.btn-circle.btn-success(
-                    href="/turnos/nuevo"
-                )
+                a.btn.btn-circle.btn-success(href="/turnos/nuevo")
                     | + Nuevo Turno
+
+                a.btn.btn-circle.btn-primary(href="/turnos/historial")
+                    | Historial de Turnos
 
             .tabla-card
 
                 table
-
                     thead
                         tr
                             th Paciente
@@ -33,14 +33,16 @@ html
                             th Motivo
 
                     tbody
-
                         each turno in turnos
-
                             tr
-                                td= turno.paciente_apellido + ", " + turno.paciente_nombre
+                                td= turno.paciente_apellido + " " + turno.paciente_nombre
 
-                                td= turno.medico_apellido + ", " + turno.medico_nombre
+                                td= turno.medico_apellido + " " + turno.medico_nombre
 
                                 td= turno.fecha_formateada
 
                                 td= turno.motivo
+
+                        else
+                            tr
+                                td(colspan="4") No hay turnos registrados.

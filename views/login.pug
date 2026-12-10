@@ -1,3 +1,4 @@
+
 doctype html
 html(lang="es")
     head
@@ -18,6 +19,11 @@ html(lang="es")
 
                 h1 HIS Hospital
 
+                if error
+                    .mensaje-error
+                        span.icono-error ⚠
+                        span= error
+
                 form(action="/login" method="POST")
 
                     .grupo
@@ -27,6 +33,7 @@ html(lang="es")
                             name="usuario"
                             placeholder="Ingrese su usuario"
                             required
+                            autocomplete="username"
                         )
 
                     .grupo
@@ -36,6 +43,7 @@ html(lang="es")
                             name="password"
                             placeholder="Ingrese su contraseña"
                             required
+                            autocomplete="current-password"
                         )
 
                     button.btn-login(type="submit")

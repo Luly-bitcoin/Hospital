@@ -141,3 +141,7 @@ async function limpiarCama(idCama){
     }
 
 }
+
+function verHistorial(dni){
+    window.location.href = `/historial/${dni}`;
+}

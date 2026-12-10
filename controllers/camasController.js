@@ -15,6 +15,7 @@ export const verCamas = async (req, res) => {
         c.codigo,
         c.estado,
 
+        p.dni AS dni_paciente,
         p.nombre AS paciente_nombre,
         p.apellido AS paciente_apellido
 
