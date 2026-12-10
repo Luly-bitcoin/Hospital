@@ -38,7 +38,6 @@ html(lang="es")
 
                 h2.titulo-internaciones Historial de internaciones
 
-                
                 .buscador-historial
                     span.icono-busqueda 🔎
                     input#buscarHistorial(
@@ -85,8 +84,8 @@ html(lang="es")
                     each item in internaciones
 
                         details.internacion(
-                            data-estado=item.estado || 'sin_estado'
-                            data-fecha=item.fecha_ingreso
+                            data-estado=(item.estado || "sin_estado")
+                            data-fecha=(item.fecha_ingreso)
                         )
 
                             summary.internacion-resumen
@@ -102,8 +101,16 @@ html(lang="es")
                                         b Motivo:
                                         |  #{item.motivo || "-"}
 
-                                span(class=item.estado === 'activa' ? 'estado activa' : 'estado alta')
-                                    = item.estado || 'Sin estado'
+                                .resumen-acciones
+
+                                    span(class=item.estado === "activa" ? "estado activa" : "estado alta")
+                                        = item.estado || "Sin estado"
+
+                                    a.btn.btn-primary.btn-small(
+                                        href="/historial/editar/" + item.id_admision
+                                        onclick="event.stopPropagation()"
+                                    )
+                                        | ✏️ Editar
 
                             .internacion-contenido
 
@@ -155,7 +162,7 @@ html(lang="es")
 
                                     else
                                         p.sin-registros Sin evaluaciones de enfermería registradas.
-                                
+
                                 .seccion
                                     h3 Evaluaciones Médicas
 

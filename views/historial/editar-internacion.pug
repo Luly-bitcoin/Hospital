@@ -1,0 +1,259 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Editar Internación
+        link(rel="stylesheet" href="/css/style.css")
+
+    body.historial
+
+        .contenedor-historial
+
+            .encabezado-historial
+                div
+                    h1 Editar Internación
+                    p Registro ##{admision.id_admision} - Modificar el registro médico completo
+
+                a.btn.btn-outline(href="/historial/#{admision.dni}") Volver
+
+
+            .datos-paciente
+                h2= admision.apellido + " " + admision.nombre
+
+                .datos-grid
+                    .dato
+                        span DNI
+                        strong= admision.dni
+
+                    .dato
+                        span Internación
+                        strong= "#" + admision.id_admision
+
+
+            form(
+                action="/historial/editar/" + admision.id_admision
+                method="POST"
+            )
+
+                .seccion
+                    h2 Datos de internación
+
+                    .datos-grid
+
+                        .dato
+                            label(for="fecha_ingreso") Fecha de ingreso
+                            input#fecha_ingreso(
+                                type="datetime-local"
+                                name="fecha_ingreso"
+                                value=(admision.fecha_ingreso_input)
+                                required
+                            )
+
+                        .dato
+                            label(for="motivo") Motivo de internación
+                            textarea#motivo(
+                                name="motivo"
+                                rows="3"
+                            )= admision.motivo || ""
+
+                        .dato
+                            label(for="estado") Estado
+                            select#estado(name="estado" required)
+
+                                option(
+                                    value="activa"
+                                    selected=(admision.estado === "activa")
+                                ) Activa
+
+                                option(
+                                    value="finalizada"
+                                    selected=(admision.estado === "finalizada")
+                                ) Finalizada
+
+                                option(
+                                    value="cancelada"
+                                    selected=(admision.estado === "cancelada")
+                                ) Cancelada
+
+                        .dato
+                            label(for="fecha_egreso") Fecha de egreso
+                            input#fecha_egreso(
+                                type="datetime-local"
+                                name="fecha_egreso"
+                                value=(admision.fecha_egreso_input)
+                            )
+
+
+                .seccion
+                    h2 Evaluaciones de Enfermería
+
+                    each evaluacion, i in enfermeria
+
+                        .evaluacion-registro
+
+                            h3 Evaluación de Enfermería #{i + 1}
+
+                            input(
+                                type="hidden"
+                                name="enf_id[]"
+                                value=(evaluacion.id_eval_enf || "")
+                            )
+
+                            .datos-grid
+
+                                .dato
+                                    label Antecedentes
+                                    textarea(
+                                        name="enf_antecedentes[]"
+                                        rows="3"
+                                    )= evaluacion.antecedentes || ""
+
+                                .dato
+                                    label Alergias
+                                    textarea(
+                                        name="enf_alergias[]"
+                                        rows="3"
+                                    )= evaluacion.alergias || ""
+
+                                .dato
+                                    label Medicamentos
+                                    textarea(
+                                        name="enf_medicamentos[]"
+                                        rows="3"
+                                    )= evaluacion.medicamentos || ""
+
+                                .dato
+                                    label Motivo de internación
+                                    textarea(
+                                        name="enf_motivo[]"
+                                        rows="3"
+                                    )= evaluacion.motivo_internacion || ""
+
+                                .dato
+                                    label Temperatura (°C)
+                                    input(
+                                        type="number"
+                                        step="0.1"
+                                        name="enf_temp[]"
+                                        value=(evaluacion.signos_vitales_temp || "")
+                                    )
+
+                                .dato
+                                    label Frecuencia cardíaca
+                                    input(
+                                        type="number"
+                                        name="enf_fc[]"
+                                        value=(evaluacion.signos_vitales_fc || "")
+                                    )
+
+                                .dato
+                                    label Frecuencia respiratoria
+                                    input(
+                                        type="number"
+                                        name="enf_fr[]"
+                                        value=(evaluacion.signos_vitales_fr || "")
+                                    )
+
+                                .dato
+                                    label Presión arterial
+                                    input(
+                                        type="text"
+                                        name="enf_pa[]"
+                                        value=(evaluacion.signos_vitales_pa || "")
+                                    )
+
+                                .dato
+                                    label Fecha de registro
+                                    input(
+                                        type="datetime-local"
+                                        name="enf_fecha[]"
+                                        value=(evaluacion.fecha_input || "")
+                                    )
+
+
+                .seccion
+                    h2 Evaluaciones Médicas
+
+                    each evaluacion, i in medicas
+
+                        .evaluacion-registro
+
+                            h3 Evaluación Médica #{i + 1}
+
+                            input(
+                                type="hidden"
+                                name="med_id[]"
+                                value=(evaluacion.id_eval_med || "")
+                            )
+
+                            .datos-grid
+
+                                .dato
+                                    label Diagnóstico
+                                    textarea(
+                                        name="med_diagnostico[]"
+                                        rows="3"
+                                    )= evaluacion.diagnostico || ""
+
+                                .dato
+                                    label Estudios
+                                    textarea(
+                                        name="med_estudios[]"
+                                        rows="3"
+                                    )= evaluacion.estudios || ""
+
+                                .dato
+                                    label Tratamiento
+                                    textarea(
+                                        name="med_tratamiento[]"
+                                        rows="3"
+                                    )= evaluacion.tratamiento || ""
+
+                                .dato
+                                    label Evolución
+                                    textarea(
+                                        name="med_evolucion[]"
+                                        rows="3"
+                                    )= evaluacion.evolucion || ""
+
+                                .dato
+                                    label Fecha de registro
+                                    input(
+                                        type="datetime-local"
+                                        name="med_fecha[]"
+                                        value=(evaluacion.fecha_input || "")
+                                    )
+
+
+                .seccion.alta
+
+                    h2 Alta Hospitalaria
+
+                    .datos-grid
+
+                        .dato
+                            label(for="fecha_alta") Fecha de alta
+                            input#fecha_alta(
+                                type="datetime-local"
+                                name="fecha_alta"
+                                value=(admision.fecha_alta_input || "")
+                            )
+
+                        .dato.dato-completo
+                            label(for="indicaciones") Indicaciones médicas
+                            textarea#indicaciones(
+                                name="indicaciones"
+                                rows="5"
+                            )= alta.indicaciones || ""
+
+
+                .acciones
+
+                    a.btn.btn-outline(
+                        href="/historial/#{admision.dni}"
+                    ) Cancelar
+
+                    button.btn.btn-primary(type="submit")
+                        |  Guardar todos los cambios
