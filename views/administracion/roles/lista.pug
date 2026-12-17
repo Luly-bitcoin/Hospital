@@ -1,0 +1,69 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Roles | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body
+        include ../../header
+
+        main.admin-contenedor
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1 Gestión de roles
+                    p Administrá los perfiles y permisos generales del hospital.
+
+                a.admin-btn.admin-btn-principal(href="/administracion/roles/nuevo") + Nuevo rol
+
+            .admin-panel
+                .admin-panel-titulo
+                    div
+                        h2 Roles registrados
+                        p Listado de perfiles disponibles en el sistema.
+
+                    span.admin-contador#contadorRoles= roles.length + " roles"
+
+                .admin-buscador-contenedor
+                    span.admin-buscador-icono 🔎
+                    input#buscarRoles(
+                        type="search"
+                        placeholder="Buscar rol por ID o nombre..."
+                        autocomplete="off"
+                    )
+
+                if roles && roles.length
+                    .admin-tabla-contenedor
+                        table.admin-tabla
+                            thead
+                                tr
+                                    th ID
+                                    th Nombre del rol
+                                    th Acciones
+                            tbody#tablaRoles
+                                each item in roles
+                                    tr
+                                        td= item.id_rol
+                                        td
+                                            strong= item.nombre
+                                        td.admin-acciones
+                                            a.admin-btn.admin-btn-secundario(href="/administracion/roles/editar/#{item.id_rol}") Editar
+
+                    .admin-sin-resultados#sinResultados(style="display: none")
+                        h3 No se encontraron resultados
+                        p Probá con otro nombre o ID.
+
+                else
+                    .admin-vacio
+                        span.admin-vacio-icono ♙
+                        h3 Todavía no hay roles
+                        p Cuando registres roles, aparecerán en este listado.
+                        a.admin-btn.admin-btn-principal(href="/administracion/roles/nuevo") Crear primer rol
+
+            a.admin-volver(href="/dashboard") ← Volver al dashboard
+
+        script(src="/js/administracion.js")

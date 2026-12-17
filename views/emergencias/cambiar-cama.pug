@@ -6,53 +6,126 @@ html(lang="es")
 
         title Cambiar Cama
 
-        link(
-            rel="stylesheet"
-            href="/css/style.css"
-        )
+        link(rel="stylesheet" href="/css/style.css")
 
     body
+        include ../header
 
-        .form-card
+        .contenedor.nueva-admision
 
-            h1 Cambiar Cama
+            a.btn.btn-circle.btn-primary(href="/emergencias")
+                | ← Volver
 
-            p.paciente
-                | Código:
-                b #{emergencia.codigo_temporal}
+            main.contenido
+                .form-card
 
-            form(
-                action="/emergencias/cambiar-cama"
-                method="POST"
-            )
+                    h1 Cambiar Cama
 
-                input(
-                    type="hidden"
-                    name="id_emergencia"
-                    value=emergencia.id_emergencia
-                )
+                    p.subtitulo-admision
+                        | Seleccioná una nueva cama disponible para el paciente.
 
-                .grupo
+                    .datos-paciente-cambio
+                        p
+                            strong Código de emergencia:
+                            |  #{emergencia.codigo_temporal}
 
-                    label Nueva Cama
+                        p
+                            strong Paciente:
+                            |  #{paciente.apellido}, #{paciente.nombre}
 
-                    select(
-                        name="id_cama"
-                        required
+                        p
+                            strong DNI:
+                            |  #{paciente.dni}
+
+                    form(
+                        action="/emergencias/cambiar-cama"
+                        method="POST"
                     )
 
-                        option(value="")
-                            | Seleccionar cama
+                        input(
+                            type="hidden"
+                            name="id_emergencia"
+                            value=emergencia.id_emergencia
+                        )
 
-                        each cama in camas
+                        .grupo.grupo-camas
 
-                            option(value=cama.id_cama)
-                                = cama.codigo
+                            label
+                                | Seleccionar nueva cama
 
-                button.btn.btn-circle.btn-success(type="submit")
-                    | Guardar Cambio
+                            p.ayuda-camas
+                                | Solamente se muestran las camas libres y compatibles con el sexo del paciente.
 
-                a.btn.btn-circle.btn-danger(
-                    href="/emergencias"
-                )
-                    | Cancelar
+                            if alas.length > 0
+
+                                .alas-disponibles
+
+                                    each ala in alas
+
+                                        details.ala-desplegable
+
+                                            summary.ala-titulo
+                                                span= ala.nombre
+
+                                                small
+                                                    = ala.habitaciones.length + " habitaciones disponibles"
+
+                                            .habitaciones-disponibles
+
+                                                each habitacion in ala.habitaciones
+
+                                                    details.habitacion-desplegable
+
+                                                        summary.habitacion-titulo
+
+                                                            span
+                                                                strong
+                                                                    = "Habitación " + habitacion.numero
+
+                                                                if habitacion.piso
+                                                                    small
+                                                                        = "Piso: " + habitacion.piso
+
+                                                            small
+                                                                = habitacion.camas.length + " camas libres"
+
+                                                        .opciones-camas
+
+                                                            each cama in habitacion.camas
+
+                                                                label.opcion-cama
+
+                                                                    input(
+                                                                        type="radio"
+                                                                        name="id_cama"
+                                                                        value=cama.id_cama
+                                                                        required
+                                                                    )
+
+                                                                    .contenido-cama
+
+                                                                        span.icono-cama
+                                                                            | 🛏️
+
+                                                                        strong= cama.codigo
+
+                                                                        small
+                                                                            | Libre
+
+                            else
+
+                                p.sin-camas
+                                    | No hay camas disponibles compatibles con este paciente.
+
+                        .acciones-formulario
+
+                            button.btn.btn-circle.btn-success(
+                                type="submit"
+                                disabled=(alas.length === 0)
+                            )
+                                | Guardar Cambio
+
+                            a.btn.btn-circle.btn-danger(
+                                href="/emergencias"
+                            )
+                                | Cancelar

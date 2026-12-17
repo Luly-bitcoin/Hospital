@@ -82,19 +82,33 @@ html(lang="es")
                                 name="localidad"
                             )
                         
-                        .acciones-paciente 
+                        .grupo.autocompletar-container
+                            label(for="cobertura_medica") Obra social
+
+                            input#cobertura_medica(
+                                type="text"
+                                name="cobertura_medica"
+                                placeholder="Buscar obra social o prepaga..."
+                                autocomplete="off"
+                            )
+
+                            ul#lista-coberturas.lista-autocompletar
+
+                        .acciones-paciente
                             button.btn.btn-primary.btn-guardar(type="submit")
                                 | Guardar Paciente
 
                             a.btn.btn-danger(href="/pacientes")
                                 | Cancelar
 
+        
         script.
             async function buscarDNI() {
                 const dni = document.getElementById("dni").value;
                 const resultado = document.getElementById("resultado-busqueda");
                 const boton = document.querySelector(".busqueda-dni button");
                 const formulario = document.getElementById("form-paciente");
+                const botonGuardar = formulario.querySelector('button[type="submit"]');
 
                 if (!dni) {
                     resultado.textContent = "Ingresá un DNI para realizar la búsqueda.";
@@ -117,17 +131,9 @@ html(lang="es")
                         throw new Error(datos.mensaje || "No se pudo realizar la búsqueda.");
                     }
 
-                    if (datos.yaEsPaciente) {
-                        resultado.textContent = datos.mensaje;
-                        resultado.className = "mensaje-busqueda error";
-
-                        formulario.querySelector('button[type="submit"]').disabled = true;
-                        return;
-                    }
-
-                    formulario.querySelector('button[type="submit"]').disabled = false;
-
                     if (!datos.encontrado) {
+                        habilitarCampos();
+
                         resultado.textContent = datos.mensaje;
                         resultado.className = "mensaje-busqueda aviso";
                         return;
@@ -140,15 +146,38 @@ html(lang="es")
                     document.getElementById("sexo").value = persona.sexo || "";
                     document.getElementById("telefono").value = persona.telefono || "";
                     document.getElementById("localidad").value = persona.localidad || "";
+                    document.getElementById("cobertura_medica").value =
+                        persona.cobertura_medica || "";
 
-                    if (persona.fecha_nacimiento) {
-                        const fecha = String(persona.fecha_nacimiento).slice(0, 10);
-                        document.getElementById("fecha_nacimiento").value = fecha;
-                    } else {
-                        document.getElementById("fecha_nacimiento").value = "";
+                    document.getElementById("fecha_nacimiento").value =
+                        persona.fecha_nacimiento
+                            ? String(persona.fecha_nacimiento).slice(0, 10)
+                            : "";
+
+                    if (datos.yaEsPaciente) {
+                        bloquearCampos();
+
+                        botonGuardar.disabled = true;
+
+                        if (datos.enInternacion) {
+                            resultado.textContent =
+                                "PACIENTE EN INTERNACION. No se puede agregar nuevamente.";
+
+                        } else {
+                            resultado.textContent =
+                                "Este paciente ya está registrado. Se muestran sus datos actuales.";
+                        }
+
+                        resultado.className = "mensaje-busqueda error";
+                        return;
                     }
 
-                    resultado.textContent = datos.mensaje + " Origen: " + datos.origen + ".";
+                    habilitarCampos();
+                    botonGuardar.disabled = false;
+
+                    resultado.textContent =
+                        datos.mensaje + " Origen: " + datos.origen + ".";
+
                     resultado.className = "mensaje-busqueda exito";
 
                 } catch (error) {
@@ -157,13 +186,219 @@ html(lang="es")
 
                 } finally {
                     boton.disabled = false;
-                    boton.textContent = "Buscar";
+                    boton.textContent = "Buscar persona";
                 }
             }
 
-            document.getElementById("dni").addEventListener("input", function() {
-                document.getElementById("form-paciente")
-                    .querySelector('button[type="submit"]').disabled = false;
+            function bloquearCampos() {
+                const campos = [
+                    "nombre",
+                    "apellido",
+                    "sexo",
+                    "fecha_nacimiento",
+                    "telefono",
+                    "localidad",
+                    "cobertura_medica"
+                ];
 
-                document.getElementById("resultado-busqueda").textContent = "";
+                campos.forEach(id => {
+                    document.getElementById(id).disabled = true;
+                });
+            }
+
+            function habilitarCampos() {
+                const campos = [
+                    "nombre",
+                    "apellido",
+                    "sexo",
+                    "fecha_nacimiento",
+                    "telefono",
+                    "localidad",
+                    "cobertura_medica"
+                ];
+
+                campos.forEach(id => {
+                    document.getElementById(id).disabled = false;
+                });
+            }
+
+            document.getElementById("dni").addEventListener("input", function() {
+                const formulario = document.getElementById("form-paciente");
+                const resultado = document.getElementById("resultado-busqueda");
+
+                habilitarCampos();
+
+                formulario.querySelector('button[type="submit"]').disabled = false;
+
+                document.getElementById("nombre").value = "";
+                document.getElementById("apellido").value = "";
+                document.getElementById("sexo").value = "";
+                document.getElementById("fecha_nacimiento").value = "";
+                document.getElementById("telefono").value = "";
+                document.getElementById("localidad").value = "";
+                document.getElementById("cobertura_medica").value = "";
+
+                resultado.textContent = "";
+                resultado.className = "mensaje-busqueda";
+            });
+
+            const inputCobertura = document.getElementById("cobertura_medica");
+            const listaCoberturas = document.getElementById("lista-coberturas");
+
+            let coberturasEncontradas = [];
+            let indiceSeleccionado = -1;
+            let temporizadorCobertura;
+
+            inputCobertura.addEventListener("input", () => {
+
+                clearTimeout(temporizadorCobertura);
+
+                const texto = inputCobertura.value.trim();
+
+                indiceSeleccionado = -1;
+
+                if (texto.length < 1) {
+                    listaCoberturas.innerHTML = "";
+                    listaCoberturas.style.display = "none";
+                    return;
+                }
+
+                temporizadorCobertura = setTimeout(async () => {
+
+                    try {
+
+                        const respuesta = await fetch(
+                            "/pacientes/coberturas/buscar?q=" +
+                            encodeURIComponent(texto)
+                        );
+
+                        if (!respuesta.ok) {
+                            throw new Error("No se pudieron buscar las coberturas.");
+                        }
+
+                        coberturasEncontradas = await respuesta.json();
+
+                        mostrarCoberturas(coberturasEncontradas);
+
+                    } catch (error) {
+
+                        console.error(error);
+                        listaCoberturas.style.display = "none";
+
+                    }
+
+                }, 200);
+
+            });
+
+            function mostrarCoberturas(coberturas) {
+
+                listaCoberturas.innerHTML = "";
+                indiceSeleccionado = -1;
+
+                if (coberturas.length === 0) {
+                    listaCoberturas.style.display = "none";
+                    return;
+                }
+
+                coberturas.forEach((cobertura, index) => {
+
+                    const opcion = document.createElement("li");
+
+                    opcion.textContent = cobertura.nombre;
+                    opcion.classList.add("opcion-cobertura");
+
+                    opcion.addEventListener("mousedown", (evento) => {
+                        evento.preventDefault();
+                        seleccionarCobertura(index);
+                    });
+
+                    listaCoberturas.appendChild(opcion);
+
+                });
+
+                listaCoberturas.style.display = "block";
+            }
+
+            function seleccionarCobertura(index) {
+
+                if (!coberturasEncontradas[index]) return;
+
+                inputCobertura.value = coberturasEncontradas[index].nombre;
+
+                listaCoberturas.innerHTML = "";
+                listaCoberturas.style.display = "none";
+
+                indiceSeleccionado = -1;
+            }
+
+            inputCobertura.addEventListener("keydown", (evento) => {
+
+                const opciones = listaCoberturas.querySelectorAll("li");
+
+                if (opciones.length === 0) return;
+
+                if (evento.key === "ArrowDown") {
+
+                    evento.preventDefault();
+
+                    indiceSeleccionado++;
+
+                    if (indiceSeleccionado >= opciones.length) {
+                        indiceSeleccionado = 0;
+                    }
+
+                    actualizarSeleccion(opciones);
+
+                } else if (evento.key === "ArrowUp") {
+
+                    evento.preventDefault();
+
+                    indiceSeleccionado--;
+
+                    if (indiceSeleccionado < 0) {
+                        indiceSeleccionado = opciones.length - 1;
+                    }
+
+                    actualizarSeleccion(opciones);
+
+                } else if (evento.key === "Enter" && indiceSeleccionado >= 0) {
+
+                    evento.preventDefault();
+
+                    seleccionarCobertura(indiceSeleccionado);
+
+                } else if (evento.key === "Escape") {
+
+                    listaCoberturas.style.display = "none";
+
+                }
+
+            });
+
+            function actualizarSeleccion(opciones) {
+
+                opciones.forEach((opcion, index) => {
+
+                    opcion.classList.toggle(
+                        "seleccionada",
+                        index === indiceSeleccionado
+                    );
+
+                });
+
+                if (opciones[indiceSeleccionado]) {
+                    opciones[indiceSeleccionado].scrollIntoView({
+                        block: "nearest"
+                    });
+                }
+
+            }
+
+            document.addEventListener("click", (evento) => {
+
+                if (!evento.target.closest(".autocompletar-container")) {
+                    listaCoberturas.style.display = "none";
+                }
+
             });

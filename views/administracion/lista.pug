@@ -1,0 +1,86 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title= titulo + " | HIS Hospital"
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body.admin-body
+        include ../header
+
+        main.admin-contenedor
+            .admin-encabezado.admin-encabezado-flex
+                div
+                    span.admin-etiqueta ADMINISTRACIÓN
+                    h1= titulo
+                    p Consultá y administrá los registros del sistema.
+
+                a.admin-boton.admin-boton-principal(href=`/administracion/${seccion}/nuevo`)
+                    span +
+                    | Nuevo registro
+
+            .admin-panel
+                .admin-panel-cabecera
+                    div
+                        h2 Registros
+                        p.admin-total#totalRegistros= `${filas.length} registros encontrados`
+
+                    .admin-herramientas
+                        .admin-buscador
+                            span.admin-buscador-icono 🔎
+                            input#buscarRegistros(
+                                type="search"
+                                placeholder=`Buscar en ${titulo.toLowerCase()}...`
+                                autocomplete="off"
+                            )
+
+                        a.admin-volver(href="/administracion") ← Volver al panel
+
+                if filas.length
+                    .admin-tabla-contenedor
+                        table.admin-tabla
+                            thead
+                                tr
+                                    each columna in columnas
+                                        th= columna
+                                    th Acciones
+
+                            tbody
+                                each fila in filas
+                                    tr
+                                        each valor in fila.valores
+                                            td
+                                                if valor === "Activo"
+                                                    span.estado-admin.estado-activo= valor
+                                                else if valor === "Inactivo"
+                                                    span.estado-admin.estado-inactivo= valor
+                                                else
+                                                    | #{valor}
+
+                                        td.acciones-admin
+                                            a.admin-accion.admin-editar(
+                                                href=`/administracion/${seccion}/editar/${fila.id}`
+                                            ) Editar
+
+                                            if tieneEstado
+                                                form(
+                                                    action=`/administracion/${seccion}/estado/${fila.id}`
+                                                    method="POST"
+                                                )
+                                                    button.admin-accion(
+                                                        class=fila.activo ? "admin-desactivar" : "admin-activar"
+                                                        type="submit"
+                                                    )= fila.activo ? "Desactivar" : "Activar"
+                else
+                    .admin-vacio
+                        span.admin-vacio-icono ◇
+                        h3 Todavía no hay registros
+                        p Podés agregar el primero con el botón Nuevo registro.
+
+        script(src="/js/administracion.js")
+
+        footer.footer
+            p © 2026 HIS Hospital - Todos los derechos reservados

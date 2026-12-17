@@ -1,3 +1,4 @@
+
 import pool from "../config/db.js";
 import {
     soloTexto,
@@ -20,7 +21,9 @@ export const listarPacientes = async (req, res) => {
 
 export const mostrarAgregar = (req, res) => {
 
-    res.render("pacientes/agregar");
+    res.render("pacientes/agregar", {
+        error: null
+    });
 };
 
 export const agregarPaciente = async (req, res) => {
@@ -32,11 +35,30 @@ export const agregarPaciente = async (req, res) => {
         sexo,
         fecha_nacimiento,
         telefono,
-        localidad
+        localidad,
+        cobertura_medica
     } = req.body;
 
     if(!validarDNI(dni) || !soloTexto(nombre) || !soloTexto(apellido) || !validarFechaNacimiento(fecha_nacimiento) || !validarTelefono(telefono) || !validarLocalidad(localidad)) {
         return res.status(400).json({ error: "Datos inválidos" });
+    }
+
+    const [internaciones] = await pool.query(`
+        SELECT a.id_admision
+        FROM admisiones a
+        LEFT JOIN camas c ON c.id_cama = a.id_cama
+        WHERE a.dni_paciente = ?
+        AND (
+            (a.estado = 'activa' AND a.fecha_egreso IS NULL)
+            OR c.estado = 'ocupada'
+        )
+        LIMIT 1
+    `, [dni]);
+
+    if (internaciones.length > 0) {
+        return res.status(400).render("pacientes/agregar", {
+            error: "PACIENTE EN INTERNACION. No se puede registrar nuevamente."
+        });
     }
 
     const [pacientes] = await pool.query(`
@@ -47,7 +69,7 @@ export const agregarPaciente = async (req, res) => {
 
     if(pacientes.length > 0){
 
-        return res.render("pacientes/agregar",{
+        return res.status(400).render("pacientes/agregar", {
             error: "Ya existe un paciente registrado con ese DNI."
         });
 
@@ -64,9 +86,10 @@ export const agregarPaciente = async (req, res) => {
             fecha_nacimiento,
             telefono,
             localidad,
+            cobertura_medica,
             edad
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
         `,
         [
             dni,
@@ -75,7 +98,8 @@ export const agregarPaciente = async (req, res) => {
             sexo,
             fecha_nacimiento,
             telefono,
-            localidad
+            localidad,
+            cobertura_medica?.trim() || null
         ]
     );
 
@@ -110,7 +134,8 @@ export const editarPaciente = async (req, res) => {
         sexo,
         fecha_nacimiento,
         telefono,
-        localidad
+        localidad,
+        cobertura_medica
     } = req.body;
 
     if(!validarDNI(dni) || !soloTexto(nombre) || !soloTexto(apellido) || !validarFechaNacimiento(fecha_nacimiento) || !validarTelefono(telefono) || !validarLocalidad(localidad)) {
@@ -118,7 +143,6 @@ export const editarPaciente = async (req, res) => {
     }
 
     await pool.query(
-
         `
         UPDATE pacientes
         SET
@@ -127,7 +151,8 @@ export const editarPaciente = async (req, res) => {
             sexo = ?,
             fecha_nacimiento = ?,
             telefono = ?,
-            localidad = ?
+            localidad = ?,
+            cobertura_medica = ?
         WHERE dni = ?
         `,
         [
@@ -137,6 +162,7 @@ export const editarPaciente = async (req, res) => {
             fecha_nacimiento,
             telefono,
             localidad,
+            cobertura_medica?.trim() || null,
             dni
         ]
     );
@@ -162,20 +188,13 @@ export const buscarPersonaPorDni = async (req, res) => {
                 nombre,
                 apellido,
                 sexo,
-                fecha_nacimiento,
+                DATE_FORMAT(fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
                 telefono,
-                localidad
+                localidad,
+                cobertura_medica
             FROM pacientes
             WHERE dni = ?
         `, [dni]);
-
-        if (pacientes.length > 0) {
-            return res.json({
-                encontrado: true,
-                yaEsPaciente: true,
-                mensaje: "Esta persona ya está registrada como paciente."
-            });
-        }
 
         const [medicos] = await pool.query(`
             SELECT
@@ -183,7 +202,7 @@ export const buscarPersonaPorDni = async (req, res) => {
                 nombre,
                 apellido,
                 sexo,
-                fecha_nacimiento,
+                DATE_FORMAT(fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
                 telefono,
                 localidad
             FROM medicos
@@ -196,43 +215,71 @@ export const buscarPersonaPorDni = async (req, res) => {
                 nombre,
                 apellido,
                 sexo,
-                fecha_nacimiento,
+                DATE_FORMAT(fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
                 telefono,
                 localidad
             FROM usuarios
             WHERE dni = ?
         `, [dni]);
 
+        const paciente = pacientes[0];
         const medico = medicos[0];
         const usuario = usuarios[0];
 
-        if (!medico && !usuario) {
+        const personaEncontrada = paciente || medico || usuario;
+
+        if (!personaEncontrada) {
             return res.json({
                 encontrado: false,
                 yaEsPaciente: false,
+                enInternacion: false,
                 mensaje: "No encontramos a esta persona. Podés completar sus datos manualmente."
             });
         }
 
+        let enInternacion = false;
+
+        if (paciente) {
+            const [internaciones] = await pool.query(`
+                SELECT a.id_admision
+                FROM admisiones a
+                LEFT JOIN camas c ON c.id_cama = a.id_cama
+                WHERE a.dni_paciente = ?
+                AND (
+                    (a.estado = 'activa' AND a.fecha_egreso IS NULL)
+                    OR c.estado = 'ocupada'
+                )
+                LIMIT 1
+            `, [dni]);
+
+            enInternacion = internaciones.length > 0;
+        }
+
         const persona = {
-            dni,
-            nombre: medico?.nombre || usuario?.nombre || "",
-            apellido: medico?.apellido || usuario?.apellido || "",
-            sexo: medico?.sexo || usuario?.sexo || "",
-            fecha_nacimiento: medico?.fecha_nacimiento || usuario?.fecha_nacimiento || "",
-            telefono: medico?.telefono || usuario?.telefono || "",
-            localidad: medico?.localidad || usuario?.localidad || ""
+            dni: personaEncontrada.dni,
+            nombre: personaEncontrada.nombre || "",
+            apellido: personaEncontrada.apellido || "",
+            sexo: personaEncontrada.sexo || "",
+            fecha_nacimiento: personaEncontrada.fecha_nacimiento || "",
+            telefono: personaEncontrada.telefono || "",
+            localidad: personaEncontrada.localidad || "",
+            cobertura_medica: personaEncontrada.cobertura_medica || ""
         };
 
         return res.json({
             encontrado: true,
-            yaEsPaciente: false,
-            origen: medico && usuario
-                ? "médico y usuario"
+            yaEsPaciente: !!paciente,
+            enInternacion,
+            origen: paciente
+                ? "paciente"
                 : medico
                     ? "médico"
                     : "usuario",
-            mensaje: "Persona encontrada. Se completaron sus datos.",
+            mensaje: enInternacion
+                ? "PACIENTE EN INTERNACION. No se puede realizar un nuevo registro."
+                : paciente
+                    ? "Esta persona ya está registrada como paciente."
+                    : "Persona encontrada. Se completaron sus datos.",
             persona
         });
 
@@ -242,6 +289,44 @@ export const buscarPersonaPorDni = async (req, res) => {
         return res.status(500).json({
             encontrado: false,
             mensaje: "Ocurrió un error al buscar el DNI."
+        });
+    }
+};
+
+export const buscarCoberturas = async (req, res) => {
+    try {
+        const busqueda = req.query.q?.trim();
+
+        if (!busqueda || busqueda.length < 1) {
+            return res.json([]);
+        }
+
+        const [coberturas] = await pool.query(`
+            SELECT
+                id_cobertura,
+                nombre,
+                tipo
+            FROM coberturas_medicas
+            WHERE activo = 1
+            AND nombre LIKE ?
+            ORDER BY
+                CASE
+                    WHEN nombre LIKE ? THEN 0
+                    ELSE 1
+                END,
+                nombre ASC
+            LIMIT 10
+        `, [
+            `%${busqueda}%`,
+            `${busqueda}%`
+        ]);
+
+        res.json(coberturas);
+
+    } catch (error) {
+        console.error("Error al buscar coberturas:", error);
+        res.status(500).json({
+            error: "No se pudieron buscar las obras sociales."
         });
     }
 };

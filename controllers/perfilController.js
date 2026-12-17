@@ -2,30 +2,32 @@ import pool from "../config/db.js";
 import bcrypt from "bcryptjs";
 
 export const mostrarPerfil = async (req, res) => {
+    try {
+        const idUsuario = req.session.usuario.id_usuario;
 
-    const idUsuario =
-        req.session.usuario.id_usuario;
+        const [usuarios] = await pool.query(`
+            SELECT
+                u.*,
+                r.nombre AS rol,
+                DATE_FORMAT(u.fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento_form
+            FROM usuarios u
+            JOIN roles r ON u.id_rol = r.id_rol
+            WHERE u.id_usuario = ?
+        `, [idUsuario]);
 
-    const [usuarios] = await pool.query(`
-        SELECT
-            u.*,
-            r.nombre AS rol
-        FROM usuarios u
-        JOIN roles r
-            ON u.id_rol = r.id_rol
-        WHERE u.id_usuario = ?
-    `, [idUsuario]);
-
-    if (usuarios.length === 0) {
-        return res.redirect("/dashboard");
-    }
-
-    res.render(
-        "perfil/perfil",
-        {
-            usuario: usuarios[0]
+        if (usuarios.length === 0) {
+            return res.redirect("/dashboard");
         }
-    );
+
+        res.render("perfil/perfil", {
+            usuario: usuarios[0],
+            error: null
+        });
+
+    } catch (error) {
+        console.log(error);
+        res.redirect("/dashboard");
+    }
 };
 
 export const mostrarVistaPassword = (req,res)=>{
@@ -279,77 +281,124 @@ export const cambiarRol = async (req, res) => {
 
 };
 
-export const editarPerfil = async (req,res)=>{
-
-    try{
-
+export const editarPerfil = async (req, res) => {
+    try {
         const {
+            usuario,
             nombre,
             apellido,
-            email
+            email,
+            fecha_nacimiento,
+            telefono,
+            localidad,
+            sexo
         } = req.body;
 
-        const idUsuario =
-        req.session.usuario.id_usuario;
+        const idUsuario = req.session.usuario.id_usuario;
 
-        const soloTexto =
-        /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
+        const usuarioLimpio = usuario?.trim();
+        const nombreLimpio = nombre?.trim();
+        const apellidoLimpio = apellido?.trim();
+        const emailLimpio = email?.trim();
 
-        if(!soloTexto.test(nombre)){
+        const soloTexto = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const usuarioValido = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+$/;
+
+        if (!usuarioLimpio || usuarioLimpio.length < 3) {
             return res.status(400).send(
-                "Nombre inválido"
+                "El nombre de usuario debe tener al menos 3 caracteres."
             );
         }
 
-        if(!soloTexto.test(apellido)){
+        if (!nombreLimpio || !soloTexto.test(nombreLimpio)) {
+            return res.status(400).send("Nombre inválido.");
+        }
+
+        if (!apellidoLimpio || !soloTexto.test(apellidoLimpio)) {
+            return res.status(400).send("Apellido inválido.");
+        }
+
+        if (!emailLimpio || !emailRegex.test(emailLimpio)) {
+            return res.status(400).send("Correo electrónico inválido.");
+        }
+
+        const [usuariosExistentes] = await pool.query(`
+            SELECT id_usuario
+            FROM usuarios
+            WHERE usuario = ?
+            AND id_usuario != ?
+        `, [usuarioLimpio, idUsuario]);
+
+        if (usuariosExistentes.length > 0) {
             return res.status(400).send(
-                "Apellido inválido"
+                "Ese nombre de usuario ya está en uso. Elegí otro."
             );
         }
 
-        const emailRegex =
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const [usuariosActuales] = await pool.query(`
+            SELECT sexo
+            FROM usuarios
+            WHERE id_usuario = ?
+        `, [idUsuario]);
 
-        if(!emailRegex.test(email)){
-            return res.status(400).send(
-                "Correo electrónico inválido"
-            );
+        if (usuariosActuales.length === 0) {
+            return res.redirect("/perfil");
         }
 
-        await pool.query(
-            `
+        const sexoActual = usuariosActuales[0].sexo;
+
+        let sexoFinal = sexoActual;
+
+        if (!sexoActual) {
+            if (sexo !== "M" && sexo !== "F") {
+                return res.status(400).send(
+                    "Tenés que seleccionar Masculino o Femenino."
+                );
+            }
+
+            sexoFinal = sexo;
+        }
+
+        const fechaFinal = fecha_nacimiento || null;
+
+        await pool.query(`
             UPDATE usuarios
             SET
-                nombre=?,
-                apellido=?,
-                email=?
-            WHERE id_usuario=?
-            `,
-            [
-                nombre,
-                apellido,
-                email,
-                idUsuario
-            ]
-        );
+                usuario = ?,
+                nombre = ?,
+                apellido = ?,
+                email = ?,
+                fecha_nacimiento = ?,
+                telefono = ?,
+                localidad = ?,
+                sexo = ?
+            WHERE id_usuario = ?
+        `, [
+            usuarioLimpio,
+            nombreLimpio,
+            apellidoLimpio,
+            emailLimpio,
+            fechaFinal,
+            telefono?.trim() || null,
+            localidad?.trim() || null,
+            sexoFinal,
+            idUsuario
+        ]);
 
-        req.session.usuario.nombre =
-        nombre;
-
-        req.session.usuario.apellido =
-        apellido;
-
-        req.session.usuario.email =
-        email;
+        req.session.usuario.usuario = usuarioLimpio;
+        req.session.usuario.nombre = nombreLimpio;
+        req.session.usuario.apellido = apellidoLimpio;
+        req.session.usuario.email = emailLimpio;
+        req.session.usuario.sexo = sexoFinal;
+        req.session.usuario.fecha_nacimiento = fechaFinal;
+        req.session.usuario.telefono = telefono?.trim() || null;
+        req.session.usuario.localidad = localidad?.trim() || null;
 
         res.redirect("/perfil");
 
-    }catch(error){
-
+    } catch (error) {
         console.log(error);
-
-        res.redirect("/perfil");
-
+        res.status(500).send("No se pudo actualizar el perfil.");
     }
-
 };

@@ -75,6 +75,10 @@ function limpiarValor(valor) {
 
 
 
+// ======================================================
+// BUSCAR PACIENTES
+// ======================================================
+
 export const buscarPaciente = async (req, res) => {
 
     try {
@@ -99,6 +103,10 @@ export const buscarPaciente = async (req, res) => {
 
 
 
+// ======================================================
+// VER HISTORIAL CLÍNICO
+// ======================================================
+
 export const verHistorial = async (req, res) => {
 
     try {
@@ -116,6 +124,20 @@ export const verHistorial = async (req, res) => {
 
         const paciente = pacienteRows[0];
 
+        const [permanenteRows] = await pool.query(`
+            SELECT
+                antecedentes,
+                alergias,
+                medicamentos,
+                grupo_sanguineo
+            FROM evaluacion_permanente
+            WHERE dni = ?
+            LIMIT 1
+        `, [dni]);
+
+        const permanente = permanenteRows[0] || null;
+
+
         const [internaciones] = await pool.query(`
             SELECT
                 a.*,
@@ -128,27 +150,40 @@ export const verHistorial = async (req, res) => {
             ORDER BY a.fecha_ingreso DESC
         `, [dni]);
 
+
         const [evaluacionesEnfermeria] = await pool.query(`
-            SELECT *
-            FROM evaluacion_enfermeria
-            WHERE id_admision IN (
+            SELECT
+                e.*,
+                u.nombre AS nombre_usuario,
+                u.apellido AS apellido_usuario
+            FROM evaluacion_enfermeria e
+            LEFT JOIN usuarios u
+                ON u.id_usuario = e.usuario_registra
+            WHERE e.id_admision IN (
                 SELECT id_admision
                 FROM admisiones
                 WHERE dni_paciente = ?
             )
-            ORDER BY fecha_registro DESC
+            ORDER BY e.fecha_registro DESC
         `, [dni]);
 
+
         const [evaluacionesMedicas] = await pool.query(`
-            SELECT *
-            FROM evaluacion_medica
-            WHERE id_admision IN (
+            SELECT
+                e.*,
+                u.nombre AS nombre_usuario,
+                u.apellido AS apellido_usuario
+            FROM evaluacion_medica e
+            LEFT JOIN usuarios u
+                ON u.id_usuario = e.usuario_registra
+            WHERE e.id_admision IN (
                 SELECT id_admision
                 FROM admisiones
                 WHERE dni_paciente = ?
             )
-            ORDER BY fecha_registro DESC
+            ORDER BY e.fecha_registro DESC
         `, [dni]);
+
 
         internaciones.forEach(item => {
 
@@ -176,9 +211,14 @@ export const verHistorial = async (req, res) => {
 
         });
 
+
         res.render("historial/ver", {
             paciente,
-            internaciones
+            permanente,
+            internaciones,
+
+            usuarioId: req.session.usuario.id_usuario,
+            rol: Number(req.session.usuario.id_rol)
         });
 
     } catch (error) {
@@ -191,6 +231,10 @@ export const verHistorial = async (req, res) => {
 
 
 
+// ======================================================
+// MOSTRAR EDICIÓN DE INTERNACIÓN
+// ======================================================
+
 export const mostrarEdicionInternacion = async (req, res) => {
 
     try {
@@ -202,18 +246,31 @@ export const mostrarEdicionInternacion = async (req, res) => {
                 a.*,
                 p.nombre,
                 p.apellido,
-                p.dni
+                p.dni,
+                p.cobertura_medica
             FROM admisiones a
             JOIN pacientes p
                 ON p.dni = a.dni_paciente
             WHERE a.id_admision = ?
         `, [id]);
 
+
         if (admisionRows.length === 0) {
             return res.status(404).send("Internación no encontrada");
         }
 
         const admision = admisionRows[0];
+
+
+        const [permanenteRows] = await pool.query(`
+            SELECT grupo_sanguineo
+            FROM evaluacion_permanente
+            WHERE dni = ?
+            LIMIT 1
+        `, [admision.dni]);
+
+        const permanente = permanenteRows[0] || null;
+
 
         const [enfermeria] = await pool.query(`
             SELECT *
@@ -222,12 +279,14 @@ export const mostrarEdicionInternacion = async (req, res) => {
             ORDER BY fecha_registro ASC
         `, [id]);
 
+
         const [medicas] = await pool.query(`
             SELECT *
             FROM evaluacion_medica
             WHERE id_admision = ?
             ORDER BY fecha_registro ASC
         `, [id]);
+
 
         const [altas] = await pool.query(`
             SELECT *
@@ -256,6 +315,7 @@ export const mostrarEdicionInternacion = async (req, res) => {
             medicas.push({});
         }
 
+
         enfermeria.forEach(e => {
             e.fecha_input = fechaParaInput(e.fecha_registro);
         });
@@ -264,11 +324,13 @@ export const mostrarEdicionInternacion = async (req, res) => {
             e.fecha_input = fechaParaInput(e.fecha_registro);
         });
 
+
         res.render("historial/editar-internacion", {
             admision,
             enfermeria,
             medicas,
-            alta: altas[0] || {}
+            alta: altas[0] || {},
+            permanente
         });
 
     } catch (error) {
@@ -280,6 +342,10 @@ export const mostrarEdicionInternacion = async (req, res) => {
 };
 
 
+
+// ======================================================
+// GUARDAR EDICIÓN DE INTERNACIÓN
+// ======================================================
 
 export const guardarEdicionInternacion = async (req, res) => {
 
@@ -316,8 +382,8 @@ export const guardarEdicionInternacion = async (req, res) => {
 
             fecha_alta,
             indicaciones
-        } = req.body;
 
+        } = req.body;
 
 
         if (!fecha_ingreso) {
@@ -336,17 +402,78 @@ export const guardarEdicionInternacion = async (req, res) => {
 
 
 
+        // --------------------------------------------------
+        // 1. BUSCAR INTERNACIÓN Y CAMA ASOCIADA
+        // --------------------------------------------------
+
         const [existe] = await conexion.query(`
-            SELECT id_admision, dni_paciente
+            SELECT
+                id_admision,
+                dni_paciente,
+                id_cama
             FROM admisiones
             WHERE id_admision = ?
         `, [id]);
+
 
         if (existe.length === 0) {
             throw new Error("Internación no encontrada");
         }
 
         const dniPaciente = existe[0].dni_paciente;
+        const idCama = existe[0].id_cama;
+
+
+
+        // --------------------------------------------------
+        // 2. CONSULTAR SI YA EXISTE UN ALTA
+        // --------------------------------------------------
+
+        const [altaExistente] = await conexion.query(`
+            SELECT
+                id_alta,
+                fecha_alta,
+                indicaciones
+            FROM altas
+            WHERE id_admision = ?
+            ORDER BY fecha_alta DESC
+            LIMIT 1
+        `, [id]);
+
+
+        // Si el formulario envía fecha_alta, usamos su valor.
+        // Si no la envía, conservamos la fecha existente.
+
+        const fechaAltaIngresada = fechaParaDB(fecha_alta);
+
+        const fechaAltaEfectiva =
+            fecha_alta !== undefined
+                ? fechaAltaIngresada
+                : altaExistente.length > 0
+                    ? altaExistente[0].fecha_alta
+                    : null;
+
+
+
+        // --------------------------------------------------
+        // 3. DETERMINAR ESTADO DE INTERNACIÓN
+        // --------------------------------------------------
+
+        // Una fecha de alta registrada significa que finalizó.
+        // Si no hay fecha, puede estar activa o cancelada.
+
+        const estadoFinal = fechaAltaEfectiva
+            ? "finalizada"
+            : estado === "cancelada"
+                ? "cancelada"
+                : "activa";
+
+
+        const fechaEgresoFinal = fechaAltaEfectiva
+            ? fechaAltaEfectiva
+            : estadoFinal === "cancelada"
+                ? fechaParaDB(fecha_egreso)
+                : null;
 
 
 
@@ -361,12 +488,16 @@ export const guardarEdicionInternacion = async (req, res) => {
         `, [
             fechaParaDB(fecha_ingreso),
             limpiarValor(motivo),
-            estado,
-            fechaParaDB(fecha_egreso),
+            estadoFinal,
+            fechaEgresoFinal,
             id
         ]);
 
 
+
+        // --------------------------------------------------
+        // 4. GUARDAR EVALUACIONES DE ENFERMERÍA
+        // --------------------------------------------------
 
         const enfIds = convertirArray(enf_id);
         const antecedentes = convertirArray(enf_antecedentes);
@@ -378,6 +509,7 @@ export const guardarEdicionInternacion = async (req, res) => {
         const frecuenciasRespiratorias = convertirArray(enf_fr);
         const presiones = convertirArray(enf_pa);
         const fechasEnf = convertirArray(enf_fecha);
+
 
         const cantidadEnf = Math.max(
             enfIds.length,
@@ -392,6 +524,7 @@ export const guardarEdicionInternacion = async (req, res) => {
             fechasEnf.length
         );
 
+
         for (let i = 0; i < cantidadEnf; i++) {
 
             const datos = [
@@ -405,11 +538,11 @@ export const guardarEdicionInternacion = async (req, res) => {
                 limpiarValor(presiones[i])
             ];
 
+
             const tieneDatos = datos.some(v => v !== null);
 
             const fechaRegistro =
                 fechaParaDB(fechasEnf[i]) || new Date();
-
 
 
             if (enfIds[i]) {
@@ -437,7 +570,6 @@ export const guardarEdicionInternacion = async (req, res) => {
 
             } else if (tieneDatos) {
 
-
                 await conexion.query(`
                     INSERT INTO evaluacion_enfermeria (
                         id_admision,
@@ -457,12 +589,16 @@ export const guardarEdicionInternacion = async (req, res) => {
                     id,
                     ...datos,
                     fechaRegistro,
-                    req.session.usuario?.id || null
+                    req.session.usuario?.id_usuario || null
                 ]);
             }
         }
 
 
+
+        // --------------------------------------------------
+        // 5. GUARDAR EVALUACIONES MÉDICAS
+        // --------------------------------------------------
 
         const medIds = convertirArray(med_id);
         const diagnosticos = convertirArray(med_diagnostico);
@@ -470,6 +606,7 @@ export const guardarEdicionInternacion = async (req, res) => {
         const tratamientos = convertirArray(med_tratamiento);
         const evoluciones = convertirArray(med_evolucion);
         const fechasMed = convertirArray(med_fecha);
+
 
         const cantidadMed = Math.max(
             medIds.length,
@@ -480,6 +617,7 @@ export const guardarEdicionInternacion = async (req, res) => {
             fechasMed.length
         );
 
+
         for (let i = 0; i < cantidadMed; i++) {
 
             const datos = [
@@ -488,6 +626,7 @@ export const guardarEdicionInternacion = async (req, res) => {
                 limpiarValor(tratamientos[i]),
                 limpiarValor(evoluciones[i])
             ];
+
 
             const tieneDatos = datos.some(v => v !== null);
 
@@ -531,24 +670,32 @@ export const guardarEdicionInternacion = async (req, res) => {
                     id,
                     ...datos,
                     fechaRegistro,
-                    req.session.usuario?.id || null
+                    req.session.usuario?.id_usuario || null
                 ]);
             }
         }
 
 
 
-        const [altaExistente] = await conexion.query(`
-            SELECT id_alta
-            FROM altas
-            WHERE id_admision = ?
-            ORDER BY fecha_alta DESC
-            LIMIT 1
-        `, [id]);
+        // --------------------------------------------------
+        // 6. GUARDAR O ACTUALIZAR EL ALTA
+        // --------------------------------------------------
 
-        if (fecha_alta || indicaciones) {
+        if (altaExistente.length > 0) {
 
-            if (altaExistente.length > 0) {
+            // Ya existe un registro de alta.
+            // Actualizamos solamente los campos enviados.
+
+            if (
+                fecha_alta !== undefined ||
+                indicaciones !== undefined
+            ) {
+
+                const indicacionesFinales =
+                    indicaciones !== undefined
+                        ? limpiarValor(indicaciones)
+                        : altaExistente[0].indicaciones;
+
 
                 await conexion.query(`
                     UPDATE altas
@@ -557,36 +704,70 @@ export const guardarEdicionInternacion = async (req, res) => {
                         indicaciones = ?
                     WHERE id_alta = ?
                 `, [
-                    fechaParaDB(fecha_alta) || new Date(),
-                    limpiarValor(indicaciones),
+                    fechaAltaEfectiva,
+                    indicacionesFinales,
                     altaExistente[0].id_alta
                 ]);
-
-            } else {
-
-                await conexion.query(`
-                    INSERT INTO altas (
-                        id_admision,
-                        fecha_alta,
-                        indicaciones,
-                        usuario_registra
-                    )
-                    VALUES (?, ?, ?, ?)
-                `, [
-                    id,
-                    fechaParaDB(fecha_alta) || new Date(),
-                    limpiarValor(indicaciones),
-                    req.session.usuario?.id || null
-                ]);
             }
+
+        } else if (fechaAltaIngresada) {
+
+            // Solo creamos un alta nueva si se ingresó una fecha.
+
+            await conexion.query(`
+                INSERT INTO altas (
+                    id_admision,
+                    fecha_alta,
+                    indicaciones,
+                    usuario_registra
+                )
+                VALUES (?, ?, ?, ?)
+            `, [
+                id,
+                fechaAltaIngresada,
+                limpiarValor(indicaciones),
+                req.session.usuario?.id_usuario || null
+            ]);
         }
 
 
+
+        // --------------------------------------------------
+        // 7. CAMBIAR LA CAMA A HIGIENIZANDO
+        // --------------------------------------------------
+
+        if (fechaAltaEfectiva && idCama) {
+
+            await conexion.query(`
+                UPDATE camas c
+                SET c.estado = 'higienizando'
+                WHERE c.id_cama = ?
+                  AND c.estado = 'ocupada'
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM admisiones otra
+                      WHERE otra.id_cama = c.id_cama
+                        AND otra.id_admision <> ?
+                        AND otra.estado = 'activa'
+                        AND otra.fecha_egreso IS NULL
+                  )
+            `, [
+                idCama,
+                id
+            ]);
+        }
+
+
+
+        // --------------------------------------------------
+        // 8. CONFIRMAR TRANSACCIÓN
+        // --------------------------------------------------
 
         await conexion.commit();
         transaccionIniciada = false;
 
         res.redirect(`/historial/${dniPaciente}`);
+
 
     } catch (error) {
 

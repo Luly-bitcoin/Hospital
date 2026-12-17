@@ -217,69 +217,96 @@ export const historialTurnos = async (req, res) => {
 
 
 export const mostrarFormulario = async (req, res) => {
-    const [pacientes] = await pool.query(`
-        SELECT *
-        FROM pacientes
-        ORDER BY apellido
-    `);
+    try {
+        const [pacientes] = await pool.query(`
+            SELECT *
+            FROM pacientes
+            ORDER BY apellido
+        `);
 
-    const [medicos] = await pool.query(`
-        SELECT *
-        FROM medicos
-        WHERE estado = 'activo'
-        ORDER BY apellido
-    `);
+        const [medicos] = await pool.query(`
+            SELECT *
+            FROM medicos
+            WHERE estado = 'activo'
+            ORDER BY apellido
+        `);
 
-    res.render("turnos/nuevo", {
-        pacientes,
-        medicos
-    });
+        res.render("turnos/nuevo", {
+            pacientes,
+            medicos,
+            error: req.query.error || null
+        });
+
+    } catch (error) {
+        console.error("Error mostrando formulario de turnos:", error);
+        res.status(500).send("Error al cargar el formulario");
+    }
 };
 
 
 
 export const guardarTurno = async (req, res) => {
-    const {
-        dni_paciente,
-        id_medico,
-        fecha_solicitada,
-        motivo
-    } = req.body;
-
-    const ahora = new Date();
-    const fechaTurno = new Date(fecha_solicitada);
-
-    if (fechaTurno <= ahora) {
-        return res.send(
-            "No se puede asignar un turno en una fecha u hora pasada"
-        );
-    }
-
-    const [[medico]] = await pool.query(`
-        SELECT estado
-        FROM medicos
-        WHERE id_medico = ?
-    `, [id_medico]);
-
-    if (!medico || medico.estado !== "activo") {
-        return res.send("El médico no está disponible para turnos");
-    }
-
-    await pool.query(`
-        INSERT INTO turnos
-        (
+    try {
+        const {
             dni_paciente,
             id_medico,
             fecha_solicitada,
             motivo
-        )
-        VALUES (?, ?, ?, ?)
-    `, [
-        dni_paciente,
-        id_medico,
-        fecha_solicitada,
-        motivo
-    ]);
+        } = req.body;
 
-    res.redirect("/turnos");
+        const ahora = new Date();
+        const fechaTurno = new Date(fecha_solicitada);
+
+        if (!fecha_solicitada || isNaN(fechaTurno.getTime())) {
+            return res.redirect("/turnos/nuevo?error=fecha");
+        }
+
+        if (fechaTurno <= ahora) {
+            return res.redirect("/turnos/nuevo?error=pasado");
+        }
+
+        const [[medico]] = await pool.query(`
+            SELECT estado
+            FROM medicos
+            WHERE id_medico = ?
+        `, [id_medico]);
+
+        if (!medico || medico.estado !== "activo") {
+            return res.redirect("/turnos/nuevo?error=medico");
+        }
+
+        const [turnosOcupados] = await pool.query(`
+            SELECT id_turno
+            FROM turnos
+            WHERE id_medico = ?
+              AND fecha_solicitada = ?
+            LIMIT 1
+        `, [id_medico, fecha_solicitada.replace("T", " ")]);
+
+        if (turnosOcupados.length > 0) {
+            return res.redirect("/turnos/nuevo?error=horario");
+        }
+
+        await pool.query(`
+            INSERT INTO turnos
+            (
+                dni_paciente,
+                id_medico,
+                fecha_solicitada,
+                motivo
+            )
+            VALUES (?, ?, ?, ?)
+        `, [
+            dni_paciente,
+            id_medico,
+            fecha_solicitada.replace("T", " "),
+            motivo
+        ]);
+
+        res.redirect("/turnos");
+
+    } catch (error) {
+        console.error("Error guardando turno:", error);
+        res.status(500).send("Error al guardar el turno");
+    }
 };

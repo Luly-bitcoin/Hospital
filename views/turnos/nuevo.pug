@@ -1,12 +1,11 @@
-doctype html
-html
-    head
-        title Nuevo Turno
 
-        link(
-            rel="stylesheet"
-            href="/css/style.css"
-        )
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Nuevo Turno
+        link(rel="stylesheet" href="/css/style.css")
 
     body.nuevo-turno
 
@@ -14,50 +13,101 @@ html
 
             h1 Nuevo Turno
 
-            form(
-                action="/turnos/guardar"
-                method="POST"
-            )
+            if error === "horario"
+                .mensaje-error
+                    | Horario no disponible. El médico ya tiene un turno asignado en ese horario.
+
+            if error === "pasado"
+                .mensaje-error
+                    | No se puede asignar un turno en una fecha u hora pasada.
+
+            if error === "medico"
+                .mensaje-error
+                    | El médico seleccionado no está disponible.
+
+            if error === "fecha"
+                .mensaje-error
+                    | Ingresá una fecha y hora válidas.
+
+            if error === "paciente"
+                .mensaje-error
+                    | Seleccioná un paciente válido.
+
+            form#formTurno(action="/turnos/guardar" method="POST")
+
+                .grupo.grupo-autocomplete
+
+                    label(for="buscarPaciente") Paciente
+
+                    input#buscarPaciente(
+                        type="text"
+                        placeholder="Buscar por nombre, apellido o DNI..."
+                        autocomplete="off"
+                    )
+
+                    input#dniPaciente(type="hidden" name="dni_paciente")
+
+                    #resultadosPacientes.resultados-autocomplete
+
+                    .ayuda-autocomplete
+                        | Escribí para buscar y utilizá ↑ ↓ para elegir.
+
+                .grupo.grupo-autocomplete
+
+                    label(for="buscarMedico") Médico
+
+                    input#buscarMedico(
+                        type="text"
+                        placeholder="Buscar por nombre o especialidad..."
+                        autocomplete="off"
+                    )
+
+                    input#idMedico(type="hidden" name="id_medico")
+
+                    #resultadosMedicos.resultados-autocomplete
+
+                    .ayuda-autocomplete
+                        | Buscá por nombre o especialidad y seleccioná una opción.
 
                 .grupo
 
-                    label Paciente
+                    label(for="fecha_solicitada") Fecha y Hora
 
-                    select(name="dni_paciente")
-
-                        each paciente in pacientes
-
-                            option(value=paciente.dni)
-                                = paciente.apellido + ", " + paciente.nombre
-
-                .grupo
-
-                    label Médico
-
-                    select(name="id_medico")
-
-                        each medico in medicos
-
-                            option(value=medico.id_medico)
-                                = medico.apellido + ", " + medico.nombre
-
-                .grupo
-
-                    label Fecha y Hora
-
-                    input(
+                    input#fecha_solicitada(
                         type="datetime-local"
                         name="fecha_solicitada"
-                        id="fecha_solicitada"
+                        required
                     )
 
                 .grupo
 
-                    label Motivo
+                    label(for="motivo") Motivo
 
-                    textarea(name="motivo")
+                    textarea#motivo(
+                        name="motivo"
+                        placeholder="Ingresá el motivo del turno..."
+                    )
 
                 button.btn.btn-full.btn-success(type="submit")
                     | Guardar Turno
 
-            script(src="/js/turnos.js")
+            #datosPacientes(style="display: none")
+                each paciente in pacientes
+                    div(
+                        class="dato-paciente"
+                        data-dni=paciente.dni
+                        data-nombre=paciente.nombre
+                        data-apellido=paciente.apellido
+                    )
+
+            #datosMedicos(style="display: none")
+                each medico in medicos
+                    div(
+                        class="dato-medico"
+                        data-id=medico.id_medico
+                        data-nombre=medico.nombre
+                        data-apellido=medico.apellido
+                        data-especialidad=medico.especialidad
+                    )
+
+        script(src="/js/turnos.js")

@@ -88,7 +88,15 @@ html(lang="es")
                             name="localidad"
                             value=paciente.localidad
                         )
-
+                    .grupo
+                        label(for="cobertura_medica") Obra social / Cobertura médica
+                        input#cobertura_medica(
+                            type="text"
+                            name="cobertura_medica"
+                            value=paciente.cobertura_medica || ""
+                            placeholder="Ej: PAMI, OSDE, Swiss Medical..."
+                            maxlength="150"
+                        )
                     button.btn.btn-circle.btn-success(type="submit")
                         | Guardar Cambios
 

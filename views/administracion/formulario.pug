@@ -1,0 +1,95 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title= (editando ? "Editar " : "Nuevo ") + titulo
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body.admin-body
+        include ../header
+
+        main.admin-contenedor.admin-form-contenedor
+            .admin-encabezado
+                span.admin-etiqueta ADMINISTRACIÓN
+                h1= editando ? "Editar registro" : "Nuevo registro"
+                p= titulo
+
+            .admin-form-card
+                form(action=accion method="POST")
+                    if editando
+                        input(type="hidden" name="id" value=registro[seccion === "roles" ? "id_rol" : seccion === "usuarios" ? "id_usuario" : seccion === "codigos" ? "id_codigo" : seccion === "coberturas" ? "id_cobertura" : seccion === "alergias" ? "id_alergia" : seccion === "antecedentes" ? "id_antecedente" : "id_medicamento"])
+
+                    each campo in campos
+                        .admin-campo
+                            label(for=campo.nombre)= campo.etiqueta
+
+                            if campo.tipo === "select"
+                                select(
+                                    id=campo.nombre
+                                    name=campo.nombre
+                                    required=campo.requerido
+                                )
+                                    option(value="") Seleccioná una opción
+                                    each opcion in campo.opciones
+                                        option(
+                                            value=opcion.valor
+                                            selected=String(registro[campo.nombre] || "") === String(opcion.valor)
+                                        )= opcion.texto
+
+                            else if campo.tipo === "roles"
+                                select(
+                                    id=campo.nombre
+                                    name=campo.nombre
+                                    required=campo.requerido
+                                )
+                                    option(value="") Seleccioná un rol
+                                    each r in roles
+                                        option(
+                                            value=r.id_rol
+                                            selected=String(registro.id_rol || "") === String(r.id_rol)
+                                        )= r.nombre
+
+                            else
+                                input(
+                                    type=campo.tipo || "text"
+                                    id=campo.nombre
+                                    name=campo.nombre
+                                    value=registro[campo.nombre] || ""
+                                    required=campo.requerido
+                                    placeholder=`Ingresá ${campo.etiqueta.toLowerCase()}`
+                                )
+
+                    if seccion === "roles" && !editando
+                        .admin-campo
+                            label(for="codigo") Código de acceso
+                            input#codigo(
+                                type="text"
+                                name="codigo"
+                                required
+                                placeholder="Ej. FARMACIA2026"
+                            )
+                            small Este código quedará asociado automáticamente al nuevo rol.
+
+                    if seccion === "usuarios" && !editando
+                        .admin-campo
+                            label(for="password") Contraseña inicial
+                            input#password(
+                                type="password"
+                                name="password"
+                                required
+                                minlength="8"
+                                placeholder="Mínimo 8 caracteres"
+                            )
+
+                    .admin-form-acciones
+                        a.admin-boton.admin-boton-secundario(href=`/administracion/${seccion}`)
+                            | Cancelar
+
+                        button.admin-boton.admin-boton-principal(type="submit")
+                            | Guardar registro
+
+        footer.footer
+            p © 2026 HIS Hospital - Todos los derechos reservados

@@ -39,7 +39,7 @@ html(lang="es")
                     if rol == 1 || rol == 2 || rol == 3
                         a(href="/historial") Historial Clínico
 
-                    if rol != 5
+                    if rol == 1 || rol == 4
                         a(href="/turnos") Turnos
 
                     if rol != 5
@@ -47,6 +47,21 @@ html(lang="es")
 
                     if rol == 1 || rol == 2 || rol == 3
                         a(href="/altas") Dar Alta
+
+                    if rol == 1
+                        .admin-menu
+                            button.btn-admin-menu(type="button" onclick="toggleAdminMenu()")
+                                span ☰
+                                | Administración
+
+                            .admin-submenu#adminSubmenu
+                                a(href="/administracion/roles") Roles
+                                a(href="/administracion/usuarios") Usuarios
+                                a(href="/administracion/codigos") Códigos de acceso
+                                a(href="/administracion/coberturas") Obras sociales
+                                a(href="/administracion/alergias") Alergias
+                                a(href="/administracion/antecedentes") Antecedentes
+                                a(href="/administracion/medicamentos") Medicamentos
 
             .usuario
                 a(href="/perfil")
@@ -96,3 +111,5 @@ html(lang="es")
 
         footer.footer
             p © 2026 HIS Hospital - Todos los derechos reservados
+
+    script(src="/js/administracion.js")

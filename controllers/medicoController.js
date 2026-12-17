@@ -67,33 +67,47 @@ export const mostrarEvaluacion = async (req, res) => {
 
 export const guardarEvaluacion = async (req, res) => {
 
-    const {
-        id_admision,
-        diagnostico,
-        estudios,
-        tratamiento,
-        evolucion
-    } = req.body;
+    try {
 
-    await pool.query(`
-        INSERT INTO evaluacion_medica
-        (
+        const {
             id_admision,
             diagnostico,
             estudios,
             tratamiento,
             evolucion
-        )
-        VALUES (?, ?, ?, ?, ?)
-    `,[
-        id_admision,
-        diagnostico,
-        estudios,
-        tratamiento,
-        evolucion
-    ]);
+        } = req.body;
 
-    res.redirect("/medico");
+        const usuarioRegistra = req.session.usuario.id_usuario;
+
+        await pool.query(`
+            INSERT INTO evaluacion_medica
+            (
+                id_admision,
+                diagnostico,
+                estudios,
+                tratamiento,
+                evolucion,
+                fecha_registro,
+                usuario_registra
+            )
+            VALUES (?, ?, ?, ?, ?, NOW(), ?)
+        `, [
+            id_admision,
+            diagnostico,
+            estudios,
+            tratamiento,
+            evolucion,
+            usuarioRegistra
+        ]);
+
+        res.redirect("/medico");
+
+    } catch (error) {
+
+        console.error("Error guardando evaluación médica:", error);
+
+        res.status(500).send("Error al guardar la evaluación médica");
+    }
 };
 
 export const verHistorial = async (req, res) => {
@@ -149,4 +163,107 @@ export const verHistorial = async (req, res) => {
         admision: admision[0],
         evaluaciones
     });
+};
+
+
+export const mostrarEdicionEvaluacion = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const usuarioId = req.session.usuario.id_usuario;
+
+        const [evaluaciones] = await pool.query(
+            `
+            SELECT
+                e.*,
+                a.dni_paciente,
+                p.nombre,
+                p.apellido,
+                p.dni
+            FROM evaluacion_medica e
+            INNER JOIN admisiones a
+                ON a.id_admision = e.id_admision
+            INNER JOIN pacientes p
+                ON p.dni = a.dni_paciente
+            WHERE e.id_eval_med = ?
+            AND e.usuario_registra = ?
+            `,
+            [id, usuarioId]
+        );
+
+        if (evaluaciones.length === 0) {
+            return res.status(403).render("error/acceso-denegado");
+        }
+
+        const evaluacion = evaluaciones[0];
+
+        res.render("medico/editar-medico", {
+            evaluacion,
+            paciente: evaluacion
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Error al cargar la evaluación médica.");
+    }
+};
+
+
+export const guardarEdicionEvaluacion = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const usuarioId = req.session.usuario.id_usuario;
+
+        const {
+            diagnostico,
+            estudios,
+            tratamiento,
+            evolucion
+        } = req.body;
+
+        const [resultado] = await pool.query(
+            `
+            UPDATE evaluacion_medica
+            SET
+                diagnostico = ?,
+                estudios = ?,
+                tratamiento = ?,
+                evolucion = ?
+            WHERE id_eval_med = ?
+            AND usuario_registra = ?
+            `,
+            [
+                diagnostico,
+                estudios,
+                tratamiento,
+                evolucion,
+                id,
+                usuarioId
+            ]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(403).render("error/acceso-denegado");
+        }
+
+        const [datos] = await pool.query(
+            `
+            SELECT a.dni_paciente
+            FROM evaluacion_medica e
+            INNER JOIN admisiones a
+                ON a.id_admision = e.id_admision
+            WHERE e.id_eval_med = ?
+            `,
+            [id]
+        );
+
+        if (datos.length === 0) {
+            return res.status(404).send("Evaluación no encontrada.");
+        }
+
+        res.redirect("/historial/" + datos[0].dni_paciente);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Error al guardar la evaluación médica.");
+    }
 };

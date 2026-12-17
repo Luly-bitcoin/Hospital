@@ -1,17 +1,19 @@
+
 import pool from "../config/db.js";
 import bcrypt from "bcryptjs";
 
 export const mostrarRegistro = (req, res) => {
-
     res.render("register/register", {
         error: null
     });
-
 };
 
 export const registrarUsuario = async (req, res) => {
 
-    try{
+    const conexion = await pool.getConnection();
+    let transaccionIniciada = false;
+
+    try {
 
         const {
             nombre,
@@ -22,6 +24,7 @@ export const registrarUsuario = async (req, res) => {
             sexo,
             fecha_nacimiento,
             telefono,
+            localidad,
             email,
             usuario,
             password,
@@ -29,7 +32,8 @@ export const registrarUsuario = async (req, res) => {
             rol,
             codigoRol
         } = req.body;
-        if(
+
+        if (
             !nombre ||
             !apellido ||
             !dni ||
@@ -39,193 +43,208 @@ export const registrarUsuario = async (req, res) => {
             !confirmPassword ||
             !rol ||
             !codigoRol
-        ){
-            return res.render("register/register",{
-                error:"Todos los campos son obligatorios"
+        ) {
+            return res.render("register/register", {
+                error: "Todos los campos obligatorios deben completarse."
             });
         }
 
-        if(
-            rol === "MEDICO" &&
+        if (
+            ["MEDICO", "ENFERMERIA"].includes(rol) &&
             (
-            !especialidad ||
-            !sexo ||
-            !fecha_nacimiento
+                !matricula ||
+                !sexo ||
+                !fecha_nacimiento ||
+                !telefono ||
+                !localidad
             )
-        ){
-            return res.render("register/register",{
-                error:"Complete los campos de rol médico."
+        ) {
+            return res.render("register/register", {
+                error: "Complete todos los datos profesionales y personales."
             });
         }
 
-        const soloTexto =
-        /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
+        const soloTexto = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
 
-        if(!soloTexto.test(nombre)){
-            return res.render("register/register",{
-                error:"Nombre inválido"
+        if (!soloTexto.test(nombre)) {
+            return res.render("register/register", {
+                error: "Nombre inválido"
             });
         }
 
-        if(!soloTexto.test(apellido)){
-            return res.render("register/register",{
-                error:"Apellido inválido"
+        if (!soloTexto.test(apellido)) {
+            return res.render("register/register", {
+                error: "Apellido inválido"
             });
         }
 
-        if(!/^\d{7,8}$/.test(dni)){
-            return res.render("register/register",{
-                error:"DNI inválido"
+        if (!/^\d{7,8}$/.test(dni)) {
+            return res.render("register/register", {
+                error: "DNI inválido"
             });
         }
 
-        if(password !== confirmPassword){
-            return res.render("register/register",{
-                error:"Las contraseñas no coinciden"
+        if (password !== confirmPassword) {
+            return res.render("register/register", {
+                error: "Las contraseñas no coinciden"
             });
         }
 
-        const [roles] =
-        await pool.query(
-            `
+        const [roles] = await conexion.query(`
             SELECT *
             FROM roles
-            WHERE nombre=?
-            `,
-            [rol]
-        );
+            WHERE nombre = ?
+        `, [rol]);
 
-        if(roles.length === 0){
-            return res.render("register/register",{
-                error:"Rol inválido"
+        if (roles.length === 0) {
+            return res.render("register/register", {
+                error: "Rol inválido"
             });
         }
 
-        const [codigos] =
-        await pool.query(
-            `
+        const idRol = roles[0].id_rol;
+
+        const [codigos] = await conexion.query(`
             SELECT *
             FROM codigos_roles
-            WHERE id_rol=?
-            AND codigo=?
-            AND activo=1
-            `,
-            [
-                roles[0].id_rol,
-                codigoRol
-            ]
-        );
+            WHERE id_rol = ?
+            AND codigo = ?
+            AND activo = 1
+        `, [idRol, codigoRol]);
 
-        if(codigos.length === 0){
-            return res.render("register/register",{
-                error:"Código de rol incorrecto"
+        if (codigos.length === 0) {
+            return res.render("register/register", {
+                error: "Código de rol incorrecto"
             });
         }
 
-        const [usuarios] =
-        await pool.query(
-            `
+        const [usuarios] = await conexion.query(`
             SELECT *
             FROM usuarios
-            WHERE usuario=?
-            `,
-            [usuario]
-        );
+            WHERE usuario = ?
+            OR dni = ?
+        `, [usuario, dni]);
 
-        if(usuarios.length > 0){
-            return res.render("register/register",{
-                error:"El usuario ya existe"
+        if (usuarios.length > 0) {
+            return res.render("register/register", {
+                error: "El usuario o DNI ya se encuentra registrado."
             });
         }
 
-        const passwordHash =
-        await bcrypt.hash(password, 10);
+        const especialidadFinal =
+            rol === "ENFERMERIA"
+                ? "Enfermero"
+                : rol === "MEDICO"
+                    ? especialidad
+                    : null;
 
-        await pool.query(
-            `
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        await conexion.beginTransaction();
+        transaccionIniciada = true;
+
+        await conexion.query(`
             INSERT INTO usuarios
             (
                 usuario,
                 password,
                 nombre,
                 apellido,
+                sexo,
+                fecha_nacimiento,
+                telefono,
+                localidad,
                 dni,
                 matricula,
                 email,
                 id_rol
             )
-            VALUES
-            (?,?,?,?,?,?,?,?)
-            `,
-            [
-                usuario,
-                passwordHash,
-                nombre,
-                apellido,
-                dni,
-                matricula || null,
-                email,
-                roles[0].id_rol
-            ]
-        );
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `, [
+            usuario,
+            passwordHash,
+            nombre,
+            apellido,
+            sexo || null,
+            fecha_nacimiento || null,
+            telefono || null,
+            localidad || null,
+            dni,
+            matricula || null,
+            email,
+            idRol
+        ]);
 
-        // Si es médico, crearlo automáticamente
-        if(rol === "MEDICO"){
+        if (rol === "MEDICO" || rol === "ENFERMERIA") {
 
-            const [medicos] =
-            await pool.query(`
-                SELECT *
+            const [medicos] = await conexion.query(`
+                SELECT dni
                 FROM medicos
-                WHERE dni=?
-            `,[dni]);
+                WHERE dni = ?
+            `, [dni]);
 
-            if(medicos.length === 0){
+            if (medicos.length === 0) {
 
-                await pool.query(`
-                INSERT INTO medicos
-                (
-                    dni,
-                    nombre,
-                    apellido,
-                    sexo,
-                    fecha_nacimiento,
-                    telefono,
-                    correo_electronico,
-                    especialidad,
-                    matricula,
-                    estado
-                )
-                VALUES
-                (
-                ?,?,?,?,?,?,?,?,?,?
-                )
-                `,[
+                await conexion.query(`
+                    INSERT INTO medicos
+                    (
+                        dni,
+                        nombre,
+                        apellido,
+                        sexo,
+                        fecha_nacimiento,
+                        telefono,
+                        localidad,
+                        correo_electronico,
+                        especialidad,
+                        matricula,
+                        estado
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `, [
                     dni,
                     nombre,
                     apellido,
                     sexo,
                     fecha_nacimiento,
                     telefono || null,
+                    localidad || null,
                     email,
-                    especialidad,
-                    matricula,
+                    especialidadFinal,
+                    matricula || null,
                     "activo"
                 ]);
 
-            }
+            } else if (rol === "ENFERMERIA") {
 
+                await conexion.query(`
+                    UPDATE medicos
+                    SET especialidad = 'Enfermero'
+                    WHERE dni = ?
+                `, [dni]);
+
+            }
         }
 
-        res.redirect("/");
+        await conexion.commit();
+        transaccionIniciada = false;
 
-    }catch(error){
+        return res.redirect("/");
 
-        console.log(error);
+    } catch (error) {
 
-        res.render("register/register",{
-            error:"Error al registrar usuario"
+        if (transaccionIniciada) {
+            await conexion.rollback();
+        }
+
+        console.error("Error al registrar usuario:", error);
+
+        return res.render("register/register", {
+            error: "Error al registrar usuario. Verificá los datos ingresados."
         });
 
+    } finally {
+        conexion.release();
     }
 
 };

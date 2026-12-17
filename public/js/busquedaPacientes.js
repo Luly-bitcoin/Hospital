@@ -1,35 +1,53 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const buscadores = document.querySelectorAll(".buscarPaciente");
+    const buscador = document.getElementById("buscarPaciente");
+    const tabla = document.getElementById("tablaAdmisiones");
 
-    buscadores.forEach(busqueda => {
+    if (!buscador || !tabla) return;
 
-        busqueda.addEventListener("input", () => {
+    const filas = Array.from(tabla.querySelectorAll("tr"));
 
-            const texto = busqueda.value.toLowerCase().trim();
+    function normalizar(texto) {
+        return texto
+            .toLowerCase()
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+    }
 
-            // Busca la tabla dentro del contenedor
-            const contenedor = busqueda.closest(".contenedor");
-            const tabla = contenedor?.querySelector("table");
+    function buscarAdmisiones() {
 
-            if (!tabla) {
-                console.error("No se encontró la tabla.");
-                return;
+        const texto = normalizar(buscador.value);
+        let encontrados = 0;
+
+        filas.forEach(fila => {
+
+            const contenido = normalizar(fila.textContent);
+            const coincide = contenido.includes(texto);
+
+            fila.style.display = coincide ? "" : "none";
+
+            if (coincide) {
+                encontrados++;
             }
-
-            const filas = tabla.querySelectorAll("tbody tr");
-
-            filas.forEach(fila => {
-
-                const contenido = fila.textContent.toLowerCase();
-
-                fila.style.display = contenido.includes(texto) ? "" : "none";
-
-            });
-
         });
 
-    });
+        const contador = document.getElementById("totalAdmisiones");
+
+        if (contador) {
+            contador.textContent =
+                `${encontrados} de ${filas.length} admisiones`;
+        }
+
+        const mensaje = document.getElementById("sinAdmisiones");
+
+        if (mensaje) {
+            mensaje.style.display =
+                encontrados === 0 ? "block" : "none";
+        }
+    }
+
+    buscador.addEventListener("input", buscarAdmisiones);
 
 });

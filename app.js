@@ -21,6 +21,7 @@ import camasRoutes from "./routes/camasRoutes.js";
 import emergenciasRoutes from "./routes/emergenciasRoutes.js";
 import perfilRoutes from "./routes/perfilRoutes.js";
 import registerRoutes from "./routes/registerRoutes.js";
+import administracionRoutes from "./routes/administracionRoutes.js";    
 
 dotenv.config();
 
@@ -60,6 +61,7 @@ app.use("/camas", camasRoutes);
 app.use("/emergencias", emergenciasRoutes);
 app.use("/perfil", perfilRoutes);
 app.use("/registro", registerRoutes);
+app.use("/administracion", administracionRoutes);
 
 app.get(
     "/dashboard",

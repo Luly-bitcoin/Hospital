@@ -17,28 +17,28 @@ const router = Router();
 router.get(
     "/",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1, 4),
     listarTurnos
 );
 
 router.get(
     "/historial",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1, 4),
     historialTurnos
 );
 
 router.get(
     "/nuevo",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1, 4),
     mostrarFormulario
 );
 
 router.post(
     "/guardar",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1, 4),
     guardarTurno
 );
 

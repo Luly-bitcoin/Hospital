@@ -140,119 +140,230 @@ export const identificarPaciente = async (req, res) => {
     res.redirect("/emergencias");
 };
 
-export const mostrarCambioCama = async (req,res)=>{
+export const mostrarCambioCama = async (req, res) => {
+    try {
+        const { id } = req.params;
 
-    const { id } = req.params;
-
-    const [emergencias] =
-    await pool.query(`
-        SELECT *
-        FROM emergencias
-        WHERE id_emergencia = ?
-    `,[id]);
-
-    if(
-        emergencias.length === 0 ||
-        emergencias[0].estado === "sin_identificar"
-    ){
-        return res.redirect("/emergencias");
-    }
-
-    const [camas] =
-    await pool.query(`
-        SELECT *
-        FROM camas
-        WHERE estado='libre'
-    `);
-
-    res.render(
-        "emergencias/cambiar-cama",
-        {
-            emergencia:emergencias[0],
-            camas
-        }
-    );
-
-};
-
-export const guardarCambioCama = async (req,res)=>{
-
-    try{
-
-        const {
-            id_emergencia,
-            id_cama
-        } = req.body;
-
-        const [emergencias] =
-        await pool.query(`
+        const [[emergencia]] = await pool.query(`
             SELECT *
             FROM emergencias
-            WHERE id_emergencia=?
-        `,[id_emergencia]);
+            WHERE id_emergencia = ?
+        `, [id]);
 
-        if(emergencias.length===0){
+        if (
+            !emergencia ||
+            emergencia.estado === "sin_identificar" ||
+            !emergencia.dni_paciente
+        ) {
             return res.redirect("/emergencias");
         }
 
-        const emergencia = emergencias[0];
+        // Obtener sexo y datos del paciente identificado
+        const [[paciente]] = await pool.query(`
+            SELECT dni, nombre, apellido, sexo
+            FROM pacientes
+            WHERE dni = ?
+        `, [emergencia.dni_paciente]);
 
-        const [[camaNueva]] =
-        await pool.query(`
-            SELECT id_habitacion
-            FROM camas
-            WHERE id_cama=?
-        `,[id_cama]);
-
-        if(!camaNueva){
-            return res.send("La cama seleccionada no existe.");
+        if (!paciente) {
+            return res.redirect("/emergencias");
         }
 
-        const [ocupantes] =
-        await pool.query(`
+        // Obtener camas libres y el sexo de los pacientes
+        // que ya están internados en cada habitación
+        const [filas] = await pool.query(`
             SELECT
-                p.sexo
-            FROM admisiones a
-            JOIN pacientes p
-                ON p.dni = a.dni_paciente
-            JOIN camas c
-                ON c.id_cama = a.id_cama
-            WHERE c.id_habitacion = ?
-            AND a.estado='activa'
-        `,[
-            camaNueva.id_habitacion
-        ]);
+                a.id_ala,
+                a.nombre AS nombre_ala,
+                h.id_habitacion,
+                h.numero AS numero_habitacion,
+                h.capacidad,
+                h.piso,
+                c.id_cama,
+                c.codigo,
+                ocupacion.sexos_ocupantes
 
-        const [[paciente]] =
-        await pool.query(`
+            FROM alas a
+
+            LEFT JOIN habitaciones h
+                ON h.id_ala = a.id_ala
+
+            LEFT JOIN camas c
+                ON c.id_habitacion = h.id_habitacion
+                AND c.estado = 'libre'
+
+            LEFT JOIN (
+                SELECT
+                    c2.id_habitacion,
+                    GROUP_CONCAT(DISTINCT p.sexo) AS sexos_ocupantes
+                FROM camas c2
+                INNER JOIN admisiones ad
+                    ON ad.id_cama = c2.id_cama
+                    AND ad.estado = 'activa'
+                    AND ad.fecha_egreso IS NULL
+                INNER JOIN pacientes p
+                    ON p.dni = ad.dni_paciente
+                GROUP BY c2.id_habitacion
+            ) ocupacion
+                ON ocupacion.id_habitacion = h.id_habitacion
+
+            ORDER BY
+                a.nombre,
+                h.piso,
+                h.numero,
+                c.codigo
+        `);
+
+        const alas = [];
+
+        filas.forEach(fila => {
+            let ala = alas.find(
+                a => a.id_ala === fila.id_ala
+            );
+
+            if (!ala) {
+                ala = {
+                    id_ala: fila.id_ala,
+                    nombre: fila.nombre_ala,
+                    habitaciones: []
+                };
+
+                alas.push(ala);
+            }
+
+            if (!fila.id_habitacion) return;
+
+            let habitacion = ala.habitaciones.find(
+                h => h.id_habitacion === fila.id_habitacion
+            );
+
+            if (!habitacion) {
+                habitacion = {
+                    id_habitacion: fila.id_habitacion,
+                    numero: fila.numero_habitacion,
+                    capacidad: fila.capacidad,
+                    piso: fila.piso,
+                    sexos_ocupantes: fila.sexos_ocupantes || "",
+                    camas: []
+                };
+
+                ala.habitaciones.push(habitacion);
+            }
+
+            if (fila.id_cama) {
+                habitacion.camas.push({
+                    id_cama: fila.id_cama,
+                    codigo: fila.codigo
+                });
+            }
+        });
+
+        // Quitar habitaciones que tengan pacientes de otro sexo
+        // o que no tengan camas libres.
+        const alasDisponibles = alas
+            .map(ala => ({
+                ...ala,
+                habitaciones: ala.habitaciones.filter(habitacion => {
+                    const sexos = habitacion.sexos_ocupantes
+                        ? habitacion.sexos_ocupantes.split(",")
+                        : [];
+
+                    const compatible = sexos.every(
+                        sexo => sexo === paciente.sexo
+                    );
+
+                    return compatible && habitacion.camas.length > 0;
+                })
+            }))
+            .filter(ala => ala.habitaciones.length > 0);
+
+        res.render("emergencias/cambiar-cama", {
+            emergencia,
+            paciente,
+            alas: alasDisponibles
+        });
+
+    } catch (error) {
+        console.error("Error al mostrar cambio de cama:", error);
+        res.status(500).send("Error al cargar las camas disponibles");
+    }
+};
+
+export const guardarCambioCama = async (req, res) => {
+    const connection = await pool.getConnection();
+
+    try {
+        const { id_emergencia, id_cama } = req.body;
+
+        await connection.beginTransaction();
+
+        // Buscar y bloquear la emergencia
+        const [[emergencia]] = await connection.query(`
+            SELECT *
+            FROM emergencias
+            WHERE id_emergencia = ?
+            FOR UPDATE
+        `, [id_emergencia]);
+
+        if (
+            !emergencia ||
+            emergencia.estado === "sin_identificar" ||
+            !emergencia.dni_paciente
+        ) {
+            await connection.rollback();
+            return res.redirect("/emergencias");
+        }
+
+        // Obtener sexo del paciente
+        const [[paciente]] = await connection.query(`
             SELECT sexo
             FROM pacientes
             WHERE dni = ?
-        `,[
-            emergencia.dni_paciente
-        ]);
+        `, [emergencia.dni_paciente]);
 
-        if(!paciente){
-            return res.send("No se encontró el paciente.");
+        if (!paciente) {
+            throw new Error("No se encontró el paciente.");
         }
 
-        for(const ocupante of ocupantes){
+        // Comprobar que la nueva cama exista y siga libre
+        const [[camaNueva]] = await connection.query(`
+            SELECT
+                c.id_cama,
+                c.estado,
+                c.id_habitacion
+            FROM camas c
+            WHERE c.id_cama = ?
+            FOR UPDATE
+        `, [id_cama]);
 
-            if(
-                ocupante.sexo !== paciente.sexo
-            ){
+        if (!camaNueva || camaNueva.estado !== "libre") {
+            throw new Error("La cama seleccionada ya no está disponible.");
+        }
 
-                return res.send(
-                    "No puede moverse a una habitación con pacientes de distinto sexo."
+        // Comprobar los pacientes internados en esa habitación
+        const [ocupantes] = await connection.query(`
+            SELECT DISTINCT
+                p.sexo
+            FROM camas c
+            JOIN admisiones a
+                ON a.id_cama = c.id_cama
+                AND a.estado = 'activa'
+                AND a.fecha_egreso IS NULL
+            JOIN pacientes p
+                ON p.dni = a.dni_paciente
+            WHERE c.id_habitacion = ?
+        `, [camaNueva.id_habitacion]);
+
+        for (const ocupante of ocupantes) {
+            if (ocupante.sexo !== paciente.sexo) {
+                throw new Error(
+                    "No puede trasladarse a una habitación con pacientes de distinto sexo."
                 );
-
             }
-
         }
 
-        const camaUrgencia = emergencia.id_cama;
-
-        await pool.query(`
+        // Registrar la admisión del paciente en la nueva cama
+        await connection.query(`
             INSERT INTO admisiones
             (
                 dni_paciente,
@@ -260,46 +371,49 @@ export const guardarCambioCama = async (req,res)=>{
                 estado,
                 id_cama
             )
-            VALUES
-            (
-                ?, ?, 'activa', ?
-            )
-        `,[
+            VALUES (?, ?, 'activa', ?)
+        `, [
             emergencia.dni_paciente,
             emergencia.descripcion,
             id_cama
         ]);
 
-        await pool.query(`
+        // Ocupar la nueva cama
+        await connection.query(`
             UPDATE camas
-            SET estado='ocupada'
-            WHERE id_cama=?
-        `,[id_cama]);
+            SET estado = 'ocupada'
+            WHERE id_cama = ?
+        `, [id_cama]);
 
-        await pool.query(`
+        // Liberar la cama de emergencia
+        await connection.query(`
             UPDATE camas
-            SET estado='libre'
-            WHERE id_cama=?
-        `,[camaUrgencia]);
+            SET estado = 'libre'
+            WHERE id_cama = ?
+        `, [emergencia.id_cama]);
 
-        await pool.query(`
+        // Eliminar el registro de emergencia
+        await connection.query(`
             DELETE FROM emergencias
-            WHERE id_emergencia=?
-        `,[id_emergencia]);
+            WHERE id_emergencia = ?
+        `, [id_emergencia]);
+
+        await connection.commit();
 
         res.redirect("/emergencias");
 
-    }catch(error){
+    } catch (error) {
+        await connection.rollback();
 
-        console.error(error);
+        console.error("Error al cambiar cama:", error);
 
-        return res
-            .status(500)
-            .send(error.message);
+        res.status(400).send(error.message);
 
+    } finally {
+        connection.release();
     }
-
 };
+
 export const darAltaEmergencia = async (req,res)=>{
 
     const { id } = req.params;

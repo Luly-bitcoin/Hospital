@@ -1,0 +1,35 @@
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title #{registro ? "Editar cobertura" : "Nueva cobertura"} | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+    body
+        include ../../header
+
+        main.admin-contenedor.admin-contenedor-form
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1= registro ? "Editar cobertura" : "Nueva cobertura"
+                    p Registrá una obra social, prepaga o cobertura médica.
+                a.admin-btn.admin-btn-secundario(href="/administracion/coberturas") Volver al listado
+
+            form.admin-formulario(method="POST" action=registro ? `/administracion/coberturas/editar/${registro.id_cobertura}` : "/administracion/coberturas/nuevo")
+                .admin-form-seccion
+                    h2 Datos de la cobertura
+                    .admin-campo
+                        label(for="nombre") Nombre
+                        input#nombre(type="text" name="nombre" maxlength="120" required value=registro ? registro.nombre : "" placeholder="Ej. OSDE 210")
+                    .admin-campo
+                        label(for="tipo") Tipo de cobertura
+                        select#tipo(name="tipo" required)
+                            option(value="obra_social" selected=registro && registro.tipo === "obra_social") Obra social
+                            option(value="prepaga" selected=registro && registro.tipo === "prepaga") Prepaga
+                            option(value="programa_publico" selected=registro && registro.tipo === "programa_publico") Programa público
+                            option(value="particular" selected=registro && registro.tipo === "particular") Particular
+                .admin-form-acciones
+                    a.admin-btn.admin-btn-secundario(href="/administracion/coberturas") Cancelar
+                    button.admin-btn.admin-btn-principal(type="submit")= registro ? "Guardar cambios" : "Crear cobertura"

@@ -18,28 +18,28 @@ const router = Router();
 router.get(
     "/",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1, 2, 3, 4),
     buscarPaciente
 );
 
 router.get(
     "/:dni",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1, 2, 3, 4),
     verHistorial
 );
 
 router.get(
     "/editar/:id",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1),
     mostrarEdicionInternacion
 );
 
 router.post(
     "/editar/:id",
     verificarSesion,
-    permitirRoles(1, 3, 4),
+    permitirRoles(1),
     guardarEdicionInternacion
 );
 

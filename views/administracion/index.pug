@@ -1,0 +1,72 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Administración | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body.admin-body
+        include ../header
+
+        main.admin-contenedor
+            .admin-encabezado
+                div
+                    span.admin-etiqueta PANEL DE CONTROL
+                    h1 Administración del sistema
+                    p Gestioná los usuarios y la configuración general del hospital.
+
+            .admin-grid
+                a.admin-card(href="/administracion/roles")
+                    .admin-icono
+                        i.icono RO
+                    h2 Roles
+                    p Administrá los perfiles y permisos generales.
+                    span.admin-ir Ver roles →
+
+                a.admin-card(href="/administracion/usuarios")
+                    .admin-icono
+                        i.icono US
+                    h2 Usuarios
+                    p Consultá, creá y modificá las cuentas del sistema.
+                    span.admin-ir Ver usuarios →
+
+                a.admin-card(href="/administracion/codigos")
+                    .admin-icono
+                        i.icono CO
+                    h2 Códigos de acceso
+                    p Gestioná los códigos asociados a cada rol.
+                    span.admin-ir Ver códigos →
+
+                a.admin-card(href="/administracion/coberturas")
+                    .admin-icono
+                        i.icono OB
+                    h2 Obras sociales
+                    p Administrá obras sociales, prepagas y coberturas.
+                    span.admin-ir Ver coberturas →
+
+                a.admin-card(href="/administracion/alergias")
+                    .admin-icono
+                        i.icono AL
+                    h2 Alergias
+                    p Mantené actualizado el catálogo de alergias.
+                    span.admin-ir Ver alergias →
+
+                a.admin-card(href="/administracion/antecedentes")
+                    .admin-icono
+                        i.icono AN
+                    h2 Antecedentes
+                    p Administrá los antecedentes clínicos disponibles.
+                    span.admin-ir Ver antecedentes →
+
+                a.admin-card(href="/administracion/medicamentos")
+                    .admin-icono
+                        i.icono ME
+                    h2 Medicamentos
+                    p Gestioná el catálogo de medicamentos.
+                    span.admin-ir Ver medicamentos →
+
+        footer.footer
+            p © 2026 HIS Hospital - Todos los derechos reservados

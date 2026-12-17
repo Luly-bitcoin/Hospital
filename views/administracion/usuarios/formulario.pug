@@ -1,0 +1,69 @@
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title #{registro ? "Editar usuario" : "Nuevo usuario"} | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+    body
+        include ../../header
+
+        main.admin-contenedor.admin-contenedor-form
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1= registro ? "Editar usuario" : "Crear usuario"
+                    p Completá los datos de la cuenta y asignale un rol.
+                a.admin-btn.admin-btn-secundario(href="/administracion/usuarios") Volver al listado
+
+            form.admin-formulario(method="POST" action=registro ? `/administracion/usuarios/editar/${registro.id_usuario}` : "/administracion/usuarios/nuevo")
+                .admin-form-seccion
+                    h2 Datos de acceso
+                    .admin-grid-form
+                        .admin-campo
+                            label(for="usuario") Nombre de usuario
+                            input#usuario(type="text" name="usuario" maxlength="50" required value=registro ? registro.usuario : "")
+                        .admin-campo
+                            label(for="password") Contraseña
+                            input#password(type="password" name="password" minlength="8" required=!registro autocomplete="new-password" placeholder=registro ? "Dejar vacía para conservar la actual" : "Mínimo 8 caracteres")
+                            small En edición, dejá este campo vacío para no cambiar la contraseña.
+                        .admin-campo
+                            label(for="id_rol") Rol
+                            select#id_rol(name="id_rol" required)
+                                option(value="") Seleccionar rol
+                                each item in roles
+                                    option(value=item.id_rol selected=registro && Number(registro.id_rol) === Number(item.id_rol))= item.nombre
+                .admin-form-seccion
+                    h2 Datos personales
+                    .admin-grid-form
+                        .admin-campo
+                            label(for="nombre") Nombre
+                            input#nombre(type="text" name="nombre" maxlength="100" required value=registro ? registro.nombre : "")
+                        .admin-campo
+                            label(for="apellido") Apellido
+                            input#apellido(type="text" name="apellido" maxlength="100" required value=registro ? registro.apellido : "")
+                        .admin-campo
+                            label(for="dni") DNI
+                            input#dni(type="text" name="dni" maxlength="20" value=registro ? registro.dni : "")
+                        .admin-campo
+                            label(for="email") Correo electrónico
+                            input#email(type="email" name="email" maxlength="120" value=registro ? registro.email : "")
+                        .admin-campo
+                            label(for="telefono") Teléfono
+                            input#telefono(type="text" name="telefono" maxlength="20" value=registro ? registro.telefono : "")
+                        .admin-campo
+                            label(for="localidad") Localidad
+                            input#localidad(type="text" name="localidad" maxlength="100" value=registro ? registro.localidad : "")
+                        .admin-campo
+                            label(for="sexo") Sexo
+                            select#sexo(name="sexo")
+                                option(value="") Sin especificar
+                                option(value="F" selected=registro && registro.sexo === "F") Femenino
+                                option(value="M" selected=registro && registro.sexo === "M") Masculino
+                        .admin-campo
+                            label(for="fecha_nacimiento") Fecha de nacimiento
+                            input#fecha_nacimiento(type="date" name="fecha_nacimiento" value=registro && registro.fecha_nacimiento ? registro.fecha_nacimiento : "")
+                .admin-form-acciones
+                    a.admin-btn.admin-btn-secundario(href="/administracion/usuarios") Cancelar
+                    button.admin-btn.admin-btn-principal(type="submit")= registro ? "Guardar cambios" : "Crear usuario"

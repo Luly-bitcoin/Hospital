@@ -31,6 +31,9 @@ html(lang="es")
                         span Internación
                         strong= "#" + admision.id_admision
 
+                    .dato
+                        span Grupo y factor sanguíneo
+                        strong= (permanente && permanente.grupo_sanguineo) || "Sin grupo y factor sanguíneo registrados"
 
             form(
                 action="/historial/editar/" + admision.id_admision
@@ -123,6 +126,13 @@ html(lang="es")
                                         name="enf_medicamentos[]"
                                         rows="3"
                                     )= evaluacion.medicamentos || ""
+
+                                .dato
+                                    label Grupo y factor sanguíneo
+                                    textarea(
+                                        name="enf_grupo_factor[]"
+                                        rows="3"
+                                    )= evaluacion.grupo_factor_sanguineo || ""
 
                                 .dato
                                     label Motivo de internación

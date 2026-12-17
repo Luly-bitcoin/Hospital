@@ -4,7 +4,6 @@ header.header
         a(href="/dashboard") 
             img(src="/img/logo.png")
             link(rel="stylesheet", href="/css/dashboard.css")
-        
 
     .header-center
 
@@ -30,7 +29,7 @@ header.header
             if rol == 1 || rol == 2 || rol == 3
                 a(href="/historial") Historial Clínico
 
-            if rol != 5
+            if rol == 1 || rol == 4
                 a(href="/turnos") Turnos
 
             if rol != 5
@@ -39,8 +38,24 @@ header.header
             if rol == 1 || rol == 2 || rol == 3
                 a(href="/altas") Dar Alta
 
+            if rol == 1
+                .admin-menu
+                    button.btn-admin-menu(type="button" onclick="toggleAdminMenu()")
+                        span ☰
+                        | Administración
+
+                    .admin-submenu#adminSubmenu
+                        a(href="/administracion/roles") Roles
+                        a(href="/administracion/usuarios") Usuarios
+                        a(href="/administracion/codigos") Códigos de acceso
+                        a(href="/administracion/coberturas") Obras sociales
+                        a(href="/administracion/alergias") Alergias
+                        a(href="/administracion/antecedentes") Antecedentes
+                        a(href="/administracion/medicamentos") Medicamentos
+
     .usuario
         a(href="/perfil")
             img(src="/img/user.png")
 
         span= usuario
+    script(src="/js/administracion.js")

@@ -1,3 +1,4 @@
+
 doctype html
 html
     head
@@ -19,12 +20,24 @@ html
                 h2= admision.apellido + ", " + admision.nombre
 
                 p
+                    b DNI:
+                    = " " + admision.dni
+
+                p
                     b Admisión:
                     = " " + admision.id_admision
+
+            if permanente
+                p.info-permanente
+                    | Los datos permanentes de este paciente ya están registrados y no se pueden modificar desde esta evaluación.
+            else
+                p.info-permanente
+                    | Este paciente todavía no tiene datos permanentes registrados. Se guardarán al enviar la evaluación.
 
             form(
                 action="/enfermeria/guardar"
                 method="POST"
+                id="formEvaluacion"
             )
 
                 input(
@@ -34,25 +47,129 @@ html
                 )
 
                 .grupo
+
                     label Antecedentes
-                    textarea(name="antecedentes")
+
+                    .autocomplete(
+                        data-tipo="antecedentes"
+                        data-bloqueado=permanente ? "true" : "false"
+                    )
+
+                        .etiquetas
+
+                        input.buscar-etiqueta(
+                            type="text"
+                            placeholder=permanente ? "Datos permanentes registrados" : "Buscar o agregar antecedente..."
+                            autocomplete="off"
+                            disabled=!!permanente
+                        )
+
+                        .sugerencias
+
+                    input(
+                        type="hidden"
+                        name="antecedentes"
+                        class="valor-etiquetas"
+                        value=permanente ? permanente.antecedentes : ""
+                    )
+                
+                .grupo
+                    label(for="grupo_sanguineo") Grupo sanguíneo
+
+                    if permanente && permanente.grupo_sanguineo
+                        input(
+                            type="text"
+                            value=permanente.grupo_sanguineo
+                            readonly
+                        )
+
+                        input(
+                            type="hidden"
+                            name="grupo_sanguineo"
+                            value=permanente.grupo_sanguineo
+                        )
+
+                        small.info-permanente
+                            | Grupo sanguíneo ya registrado. No se puede modificar desde esta evaluación.
+
+                    else
+                        select#grupo_sanguineo(name="grupo_sanguineo")
+                            option(value="") Sin registrar
+                            option(value="A+") A+
+                            option(value="A-") A-
+                            option(value="B+") B+
+                            option(value="B-") B-
+                            option(value="AB+") AB+
+                            option(value="AB-") AB-
+                            option(value="O+") O+
+                            option(value="O-") O-
+                            option(value="No determinado") No determinado
 
                 .grupo
+
                     label Alergias
-                    textarea(name="alergias")
+
+                    .autocomplete(
+                        data-tipo="alergias"
+                        data-bloqueado=permanente ? "true" : "false"
+                    )
+
+                        .etiquetas
+
+                        input.buscar-etiqueta(
+                            type="text"
+                            placeholder=permanente ? "Datos permanentes registrados" : "Buscar o agregar alergia..."
+                            autocomplete="off"
+                            disabled=!!permanente
+                        )
+
+                        .sugerencias
+
+                    input(
+                        type="hidden"
+                        name="alergias"
+                        class="valor-etiquetas"
+                        value=permanente ? permanente.alergias : ""
+                    )
 
                 .grupo
+
                     label Medicamentos
-                    textarea(name="medicamentos")
 
-                .grupo
-                    label Motivo Internación
-                    textarea(name="motivo_internacion")
+                    .autocomplete(
+                        data-tipo="medicamentos"
+                        data-bloqueado=permanente ? "true" : "false"
+                    )
+
+                        .etiquetas
+
+                        input.buscar-etiqueta(
+                            type="text"
+                            placeholder=permanente ? "Datos permanentes registrados" : "Buscar o agregar medicamento..."
+                            autocomplete="off"
+                            disabled=!!permanente
+                        )
+
+                        .sugerencias
+
+                    input(
+                        type="hidden"
+                        name="medicamentos"
+                        class="valor-etiquetas"
+                        value=permanente ? permanente.medicamentos : ""
+                    )
+
+                .grupo.motivo-internacion 
+                    label Motivo de ingreso 
+                    .motivo-registrado 
+                        p= admision.motivo || "No se registro un motivo de ingreso."
 
                 .fila
 
                     .grupo
+
                         label Temperatura
+
                         input(
                             type="number"
                             step="0.1"
@@ -60,7 +177,9 @@ html
                         )
 
                     .grupo
+
                         label Frecuencia Cardíaca
+
                         input(
                             type="number"
                             name="frecuencia_cardiaca"
@@ -69,19 +188,27 @@ html
                 .fila
 
                     .grupo
+
                         label Frecuencia Respiratoria
+
                         input(
                             type="number"
                             name="frecuencia_respiratoria"
                         )
 
                     .grupo
+
                         label Presión Arterial
+
                         input(
                             type="text"
                             name="presion"
                             placeholder="120/80"
                         )
 
-                button.btn.btn-full.btn-success(type="submit")
+                button.btn.btn-full.btn-success(
+                    type="submit"
+                )
                     | Guardar Evaluación
+
+        script(src="/js/autocompletarEnfermeria.js")

@@ -1,0 +1,80 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Usuarios | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body
+        include ../../header
+
+        main.admin-contenedor
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1 Gestión de usuarios
+                    p Consultá las cuentas, sus roles y su estado.
+
+                a.admin-btn.admin-btn-principal(href="/administracion/usuarios/nuevo") + Nuevo usuario
+
+            .admin-panel
+                .admin-panel-titulo
+                    div
+                        h2 Usuarios registrados
+                        p Las contraseñas nunca se muestran en este listado.
+
+                    span.admin-contador#contadorUsuarios= usuarios.length + " usuarios"
+
+                .admin-buscador-contenedor
+                    span.admin-buscador-icono 🔎
+                    input#buscarUsuarios(
+                        type="search"
+                        placeholder="Buscar usuario, nombre, DNI o rol..."
+                        autocomplete="off"
+                    )
+
+                if usuarios && usuarios.length
+                    .admin-tabla-contenedor
+                        table.admin-tabla
+                            thead
+                                tr
+                                    th Usuario
+                                    th Nombre y apellido
+                                    th DNI
+                                    th Rol
+                                    th Estado
+                                    th Acciones
+                            tbody#tablaUsuarios
+                                each item in usuarios
+                                    tr
+                                        td
+                                            strong= item.usuario
+                                        td= (item.nombre || "") + " " + (item.apellido || "")
+                                        td= item.dni || "-"
+                                        td
+                                            span.admin-chip= item.rol || item.nombre_rol || "-"
+                                        td
+                                            span(class=item.activo ? "admin-estado admin-estado-activo" : "admin-estado admin-estado-inactivo")= item.activo ? "Activo" : "Inactivo"
+                                        td.admin-acciones
+                                            a.admin-btn.admin-btn-secundario(href="/administracion/usuarios/editar/#{item.id_usuario}") Editar
+                                            if item.activo
+                                                form(method="POST" action="/administracion/usuarios/desactivar/#{item.id_usuario}" onsubmit="return confirm('¿Desactivar este usuario?')")
+                                                    button.admin-btn.admin-btn-peligro(type="submit") Desactivar
+
+                    .admin-sin-resultados#sinResultadosUsuarios(style="display: none")
+                        h3 No se encontraron resultados
+                        p Probá con otro usuario, nombre, DNI o rol.
+
+                else
+                    .admin-vacio
+                        span.admin-vacio-icono ♙
+                        h3 No hay usuarios para mostrar
+                        p Podés registrar la primera cuenta desde el botón superior.
+                        a.admin-btn.admin-btn-principal(href="/administracion/usuarios/nuevo") Crear usuario
+
+            a.admin-volver(href="/dashboard") ← Volver al dashboard
+
+        script(src="/js/administracion.js")

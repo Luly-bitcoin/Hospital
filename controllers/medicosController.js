@@ -218,13 +218,15 @@ export const cambiarEstadoMedico = async (req, res) => {
 };
 
 
+
 export const verMedico = async (req, res) => {
     try {
         const { dni } = req.params;
 
         const [medicos] = await pool.query(`
             SELECT *,
-            DATE_FORMAT(fecha_nacimiento, '%d/%m/%Y') AS fecha_nacimiento_formateada
+            DATE_FORMAT(fecha_nacimiento, '%d/%m/%Y')
+                AS fecha_nacimiento_formateada
             FROM medicos
             WHERE dni = ?
         `, [dni]);
@@ -235,17 +237,115 @@ export const verMedico = async (req, res) => {
 
         const medico = medicos[0];
 
+        const [resultados] = await pool.query(`
+            SELECT
+                COUNT(DISTINCT CASE
+                    WHEN estado = 'realizado'
+                    THEN dni_paciente
+                END) AS pacientesAtendidos,
+
+                SUM(CASE
+                    WHEN estado = 'pendiente'
+                    THEN 1 ELSE 0
+                END) AS turnosPendientes,
+
+                SUM(CASE
+                    WHEN estado = 'realizado'
+                    THEN 1 ELSE 0
+                END) AS turnosRealizados,
+
+                SUM(CASE
+                    WHEN DATE(fecha_solicitada) = CURDATE()
+                    AND estado <> 'cancelado'
+                    THEN 1 ELSE 0
+                END) AS turnosHoy
+
+            FROM turnos
+            WHERE id_medico = ?
+        `, [medico.id_medico]);
+
         const estadisticas = {
-            pacientesAtendidos: 0,
-            turnosPendientes: 0,
-            turnosRealizados: 0,
-            turnosHoy: 0
+            pacientesAtendidos: Number(resultados[0].pacientesAtendidos) || 0,
+            turnosPendientes: Number(resultados[0].turnosPendientes) || 0,
+            turnosRealizados: Number(resultados[0].turnosRealizados) || 0,
+            turnosHoy: Number(resultados[0].turnosHoy) || 0
         };
+
+
+        const [resultadoPacientes] = await pool.query(`
+            SELECT COUNT(DISTINCT actividad.dni_paciente) AS pacientesAtendidos
+            FROM (
+                SELECT
+                    a.dni_paciente,
+                    e.usuario_registra,
+                    'MEDICO' AS tipo
+                FROM evaluacion_medica e
+                INNER JOIN admisiones a
+                    ON a.id_admision = e.id_admision
+
+                UNION ALL
+
+                SELECT
+                    a.dni_paciente,
+                    e.usuario_registra,
+                    'ENFERMERIA' AS tipo
+                FROM evaluacion_enfermeria e
+                INNER JOIN admisiones a
+                    ON a.id_admision = e.id_admision
+            ) AS actividad
+
+            INNER JOIN usuarios u
+                ON u.id_usuario = actividad.usuario_registra
+
+            WHERE u.dni = CAST(? AS CHAR)
+            AND (
+                (u.id_rol = 3 AND actividad.tipo = 'MEDICO')
+                OR
+                (u.id_rol = 2 AND actividad.tipo = 'ENFERMERIA')
+            )
+        `, [medico.dni]);
+
+        estadisticas.pacientesAtendidos =
+            Number(resultadoPacientes[0].pacientesAtendidos) || 0;
+
+
+        const [turnos] = await pool.query(`
+            SELECT
+                t.id_turno,
+
+                DATE_FORMAT(
+                    t.fecha_solicitada,
+                    '%d/%m/%Y'
+                ) AS fecha,
+
+                DATE_FORMAT(
+                    t.fecha_solicitada,
+                    '%H:%i'
+                ) AS hora,
+
+                CONCAT(p.nombre, ' ', p.apellido) AS paciente,
+
+                t.motivo,
+                t.estado
+
+            FROM turnos t
+
+            LEFT JOIN pacientes p
+                ON t.dni_paciente = p.dni
+
+            WHERE t.id_medico = ?
+              AND t.estado = 'pendiente'
+              AND t.fecha_solicitada >= NOW()
+
+            ORDER BY t.fecha_solicitada ASC
+
+            LIMIT 10
+        `, [medico.id_medico]);
 
         res.render("medicos/ver", {
             medico,
             estadisticas,
-            turnos: []
+            turnos
         });
 
     } catch (error) {

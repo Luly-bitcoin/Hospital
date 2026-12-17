@@ -1,0 +1,28 @@
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title #{registro ? "Editar opción" : "Nueva opción"} | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+    body
+        include ../../header
+
+        main.admin-contenedor.admin-contenedor-form
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1= registro ? "Editar opción" : "Agregar opción"
+                    p= "Catálogo: " + titulo
+                a.admin-btn.admin-btn-secundario(href=`/administracion/${catalogo}`) Volver al listado
+
+            form.admin-formulario(method="POST" action=registro ? `/administracion/${catalogo}/editar/${registro.id}` : `/administracion/${catalogo}/nuevo`)
+                .admin-form-seccion
+                    h2 Información de la opción
+                    .admin-campo
+                        label(for="nombre") Nombre
+                        input#nombre(type="text" name="nombre" maxlength="150" required value=registro ? registro.nombre : "" placeholder="Escribí el nombre")
+                .admin-form-acciones
+                    a.admin-btn.admin-btn-secundario(href=`/administracion/${catalogo}`) Cancelar
+                    button.admin-btn.admin-btn-principal(type="submit")= registro ? "Guardar cambios" : "Agregar opción"

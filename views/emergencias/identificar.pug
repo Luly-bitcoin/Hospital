@@ -1,33 +1,78 @@
-head
-    title Identificar Paciente
 
-    link(
-        rel="stylesheet"
-        href="/css/style.css"
-    )
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Identificar Paciente
 
-body.form-emergencia
+        link(
+            rel="stylesheet"
+            href="/css/style.css"
+        )
 
-    .form-card
+    body.form-emergencia
 
-        h1 Identificar Paciente
+        .form-card
 
-        .codigo-temporal
+            h1 Identificar Paciente
 
-            = emergencia.codigo_temporal
+            p.subtitulo
+                | Buscá al paciente por nombre, apellido o DNI para asociarlo a esta emergencia.
 
-        form(method="POST")
+            .codigo-temporal
+                = emergencia.codigo_temporal
 
-            .grupo
+            form(
+                method="POST"
+                id="formIdentificarPaciente"
+            )
 
-                label Paciente
+                .grupo.grupo-autocomplete
 
-                select(name="dni_paciente")
+                    label(for="buscarPaciente")
+                        | Buscar paciente
 
-                    each paciente in pacientes
+                    input(
+                        type="text"
+                        id="buscarPaciente"
+                        placeholder="Escribí nombre, apellido o DNI..."
+                        autocomplete="off"
+                    )
 
-                        option(value=paciente.dni)
-                            = paciente.apellido + ", " + paciente.nombre
+                    input(
+                        type="hidden"
+                        name="dni_paciente"
+                        id="dniPaciente"
+                        required
+                    )
 
-            button.btn.btn-circle.btn-success(type="submit")
-                | Asociar Paciente
+                    #resultadosPacientes.resultados-pacientes
+
+                        each paciente in pacientes
+                            button.resultado-paciente(
+                                type="button"
+                                data-dni=paciente.dni
+                                data-nombre=paciente.nombre
+                                data-apellido=paciente.apellido
+                                data-busqueda=(paciente.nombre + " " + paciente.apellido + " " + paciente.dni + " " + paciente.apellido + " " + paciente.nombre).toLowerCase()
+                            )
+                                span.nombre-paciente
+                                    strong= paciente.apellido + ", " + paciente.nombre
+
+                                span.dni-paciente
+                                    | DNI: #{paciente.dni}
+
+                    p#sinResultados.sin-resultados(style="display:none")
+                        | No se encontraron pacientes.
+
+                    p#pacienteSeleccionado.paciente-seleccionado(style="display:none")
+
+                button.btn.btn-circle.btn-success(
+                    type="submit"
+                    id="btnAsociar"
+                    disabled
+                )
+                    | Asociar Paciente
+
+        script(src="/js/identificarPaciente.js")

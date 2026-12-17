@@ -1,0 +1,75 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Códigos de acceso | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body
+        include ../../header
+
+        main.admin-contenedor
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1 Códigos de acceso
+                    p Administrá los códigos vinculados a cada rol.
+
+                a.admin-btn.admin-btn-principal(href="/administracion/codigos/nuevo") + Nuevo código
+
+            .admin-panel
+                .admin-panel-titulo
+                    div
+                        h2 Códigos registrados
+                        p Cada código pertenece a un rol del sistema.
+
+                    span.admin-contador#contadorCodigos= codigos.length + " códigos"
+
+                .admin-buscador-contenedor
+                    span.admin-buscador-icono 🔎
+                    input#buscarCodigos(
+                        type="search"
+                        placeholder="Buscar por rol, código o estado..."
+                        autocomplete="off"
+                    )
+
+                if codigos && codigos.length
+                    .admin-tabla-contenedor
+                        table.admin-tabla
+                            thead
+                                tr
+                                    th Rol
+                                    th Código
+                                    th Estado
+                                    th Acciones
+                            tbody#tablaCodigos
+                                each item in codigos
+                                    tr
+                                        td
+                                            strong= item.rol || item.nombre_rol || "-"
+                                        td
+                                            code.admin-codigo= item.codigo
+                                        td
+                                            span(class=item.activo ? "admin-estado admin-estado-activo" : "admin-estado admin-estado-inactivo")= item.activo ? "Activo" : "Inactivo"
+                                        td.admin-acciones
+                                            a.admin-btn.admin-btn-secundario(href="/administracion/codigos/editar/#{item.id_codigo}") Editar
+                                            if item.activo
+                                                form(method="POST" action="/administracion/codigos/desactivar/#{item.id_codigo}" onsubmit="return confirm('¿Desactivar este código?')")
+                                                    button.admin-btn.admin-btn-peligro(type="submit") Desactivar
+
+                    .admin-sin-resultados#sinResultadosCodigos(style="display: none")
+                        h3 No se encontraron resultados
+                        p Probá con otro rol o código.
+
+                else
+                    .admin-vacio
+                        h3 No hay códigos registrados
+                        p Los códigos permiten asociar el registro con un rol.
+                        a.admin-btn.admin-btn-principal(href="/administracion/codigos/nuevo") Crear código
+
+            a.admin-volver(href="/dashboard") ← Volver al dashboard
+
+        script(src="/js/administracion.js")

@@ -1,0 +1,75 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Coberturas médicas | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body
+        include ../../header
+
+        main.admin-contenedor
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1 Coberturas médicas
+                    p Administrá las obras sociales, prepagas y otras coberturas.
+
+                a.admin-btn.admin-btn-principal(href="/administracion/coberturas/nuevo") + Nueva cobertura
+
+            .admin-panel
+                .admin-panel-titulo
+                    div
+                        h2 Coberturas registradas
+                        p Las coberturas inactivas no aparecerán en las sugerencias al cargar pacientes.
+
+                    span.admin-contador#contadorCoberturas= coberturas.length + " coberturas"
+
+                .admin-buscador-contenedor
+                    span.admin-buscador-icono 🔎
+                    input#buscarCoberturas(
+                        type="search"
+                        placeholder="Buscar cobertura por nombre, tipo o estado..."
+                        autocomplete="off"
+                    )
+
+                if coberturas && coberturas.length
+                    .admin-tabla-contenedor
+                        table.admin-tabla
+                            thead
+                                tr
+                                    th Nombre
+                                    th Tipo
+                                    th Estado
+                                    th Acciones
+                            tbody#tablaCoberturas
+                                each item in coberturas
+                                    tr
+                                        td
+                                            strong= item.nombre
+                                        td
+                                            span.admin-chip= item.tipo
+                                        td
+                                            span(class=item.activo ? "admin-estado admin-estado-activo" : "admin-estado admin-estado-inactivo")= item.activo ? "Activa" : "Inactiva"
+                                        td.admin-acciones
+                                            a.admin-btn.admin-btn-secundario(href="/administracion/coberturas/editar/#{item.id_cobertura}") Editar
+                                            if item.activo
+                                                form(method="POST" action="/administracion/coberturas/desactivar/#{item.id_cobertura}" onsubmit="return confirm('¿Desactivar esta cobertura?')")
+                                                    button.admin-btn.admin-btn-peligro(type="submit") Desactivar
+
+                    .admin-sin-resultados#sinResultadosCoberturas(style="display: none")
+                        h3 No se encontraron resultados
+                        p Probá con otro nombre, tipo o estado.
+
+                else
+                    .admin-vacio
+                        h3 No hay coberturas registradas
+                        p Agregá una cobertura para que pueda seleccionarse al registrar pacientes.
+                        a.admin-btn.admin-btn-principal(href="/administracion/coberturas/nuevo") Agregar cobertura
+
+            a.admin-volver(href="/dashboard") ← Volver al dashboard
+
+        script(src="/js/administracion.js")

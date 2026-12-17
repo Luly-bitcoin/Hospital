@@ -1,0 +1,72 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title #{titulo} | HIS Hospital
+        link(rel="stylesheet" href="/css/hospital.css")
+        link(rel="stylesheet" href="/css/administracion.css")
+
+    body
+        include ../../header
+
+        main.admin-contenedor
+            .admin-encabezado
+                div
+                    span.admin-etiqueta CONFIGURACIÓN DEL SISTEMA
+                    h1= titulo
+                    p Administrá las opciones disponibles en el catálogo clínico.
+
+                a.admin-btn.admin-btn-principal(href=`/administracion/${catalogo}/nuevo`) + Agregar opción
+
+            .admin-panel
+                .admin-panel-titulo
+                    div
+                        h2 Opciones registradas
+                        p Podés agregar, corregir o desactivar elementos del catálogo.
+
+                    span.admin-contador#contadorCatalogos= registros.length + " registros"
+
+                .admin-buscador-contenedor
+                    span.admin-buscador-icono 🔎
+                    input#buscarCatalogos(
+                        type="search"
+                        placeholder=`Buscar en ${titulo.toLowerCase()}...`
+                        autocomplete="off"
+                    )
+
+                if registros && registros.length
+                    .admin-tabla-contenedor
+                        table.admin-tabla
+                            thead
+                                tr
+                                    th Nombre
+                                    th Estado
+                                    th Acciones
+                            tbody#tablaCatalogos
+                                each item in registros
+                                    tr
+                                        td
+                                            strong= item.nombre
+                                        td
+                                            span(class=item.activo ? "admin-estado admin-estado-activo" : "admin-estado admin-estado-inactivo")= item.activo ? "Activo" : "Inactivo"
+                                        td.admin-acciones
+                                            a.admin-btn.admin-btn-secundario(href=`/administracion/${catalogo}/editar/${item.id}`) Editar
+                                            if item.activo
+                                                form(method="POST" action=`/administracion/${catalogo}/desactivar/${item.id}` onsubmit="return confirm('¿Desactivar esta opción?')")
+                                                    button.admin-btn.admin-btn-peligro(type="submit") Desactivar
+
+                    .admin-sin-resultados#sinResultadosCatalogos(style="display: none")
+                        h3 No se encontraron resultados
+                        p Probá con otro nombre o estado.
+
+                else
+                    .admin-vacio
+                        h3 El catálogo está vacío
+                        p Agregá la primera opción para que esté disponible en los formularios clínicos.
+                        a.admin-btn.admin-btn-principal(href=`/administracion/${catalogo}/nuevo`) Agregar opción
+
+            a.admin-volver(href="/dashboard") ← Volver al dashboard
+
+        script(src="/js/administracion.js")

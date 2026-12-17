@@ -1,0 +1,76 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Editar evaluación médica
+        link(rel="stylesheet" href="/css/style.css")
+
+    body.editar-evaluacion
+        include ../header
+
+        main.contenedor-edicion
+
+            .encabezado-edicion
+                div
+                    h1 Editar evaluación médica
+                    p Modificá los datos del registro médico.
+
+                a.btn.btn-outline(href="/historial/" + paciente.dni)
+                    | ← Volver al historial
+
+            .paciente-edicion
+                .icono-paciente 🩺
+
+                div
+                    span Paciente
+                    h2= paciente.apellido + " " + paciente.nombre
+                    p DNI: #{paciente.dni}
+
+            form.form-edicion(
+                action="/medico/editar/" + evaluacion.id_eval_med
+                method="POST"
+            )
+
+                .seccion-edicion
+                    .titulo-seccion
+                        span.icono-seccion 📝
+                        div
+                            h2 Evaluación médica
+                            p Información registrada durante la internación.
+
+                    .campo-edicion
+                        label(for="diagnostico") Diagnóstico
+                        textarea#diagnostico(
+                            name="diagnostico"
+                            rows="4"
+                        )= evaluacion.diagnostico || ""
+
+                    .campo-edicion
+                        label(for="estudios") Estudios realizados
+                        textarea#estudios(
+                            name="estudios"
+                            rows="4"
+                        )= evaluacion.estudios || ""
+
+                    .campo-edicion
+                        label(for="tratamiento") Tratamiento
+                        textarea#tratamiento(
+                            name="tratamiento"
+                            rows="4"
+                        )= evaluacion.tratamiento || ""
+
+                    .campo-edicion
+                        label(for="evolucion") Evolución del paciente
+                        textarea#evolucion(
+                            name="evolucion"
+                            rows="5"
+                        )= evaluacion.evolucion || ""
+
+                .acciones-edicion
+                    a.btn.btn-outline(href="/historial/" + paciente.dni)
+                        | Cancelar
+
+                    button.btn.btn-primary(type="submit")
+                        | ✓ Guardar cambios

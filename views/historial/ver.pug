@@ -19,6 +19,7 @@ html(lang="es")
                 a.btn.btn-outline(href="javascript:history.back()") Volver
 
             .datos-paciente
+
                 h2= paciente.apellido + " " + paciente.nombre
 
                 .datos-grid
@@ -33,6 +34,34 @@ html(lang="es")
                     .dato
                         span Edad
                         strong= paciente.edad
+
+                    .dato 
+                        span Cobertura Médica 
+                        strong= paciente.cobertura_medica || "Sin cobertura Médica"
+
+                .seccion.datos-permanentes
+                    h3 Información permanente del paciente
+
+                    if permanente
+                        .datos-grid
+                            .dato
+                                span Antecedentes
+                                strong= permanente.antecedentes || "Sin antecedentes registrados"
+
+                            .dato
+                                span Alergias
+                                strong= permanente.alergias || "Sin alergias registradas"
+
+                            .dato
+                                span Medicamentos
+                                strong= permanente.medicamentos || "Sin medicamentos registrados"
+
+                            .dato
+                                span Grupo y factor sanguíneo
+                                strong= permanente.grupo_sanguineo || "Sin grupo y factor sanguíneo registrados"
+                    else
+                        p.sin-registros
+                            | No hay información permanente registrada para este paciente.
 
             .contenedor_buscador
 
@@ -106,11 +135,12 @@ html(lang="es")
                                     span(class=item.estado === "activa" ? "estado activa" : "estado alta")
                                         = item.estado || "Sin estado"
 
-                                    a.btn.btn-primary.btn-small(
-                                        href="/historial/editar/" + item.id_admision
-                                        onclick="event.stopPropagation()"
-                                    )
-                                        | ✏️ Editar
+                                    if Number(rol) === 1
+                                        a.btn.btn-primary.btn-small(
+                                            href="/historial/editar/" + item.id_admision
+                                            onclick="event.stopPropagation()"
+                                        )
+                                            | ✏️ Editar internación
 
                             .internacion-contenido
 
@@ -127,18 +157,13 @@ html(lang="es")
                                                     b Fecha de registro:
                                                     |  #{evaluacion.fecha_formateada}
 
+                                                - const nombreUsuario = evaluacion.nombre_usuario ? evaluacion.nombre_usuario + " " + (evaluacion.apellido_usuario || "") : "Usuario no identificado"
+
+                                                p.fecha-evaluacion
+                                                    b Registrado por:
+                                                    |  #{nombreUsuario}
+
                                                 .datos-grid
-                                                    .dato
-                                                        span Antecedentes
-                                                        strong= evaluacion.antecedentes || "-"
-
-                                                    .dato
-                                                        span Alergias
-                                                        strong= evaluacion.alergias || "-"
-
-                                                    .dato
-                                                        span Medicamentos
-                                                        strong= evaluacion.medicamentos || "-"
 
                                                     .dato
                                                         span Motivo de internación
@@ -160,6 +185,13 @@ html(lang="es")
                                                         span Presión arterial
                                                         strong= evaluacion.signos_vitales_pa || "-"
 
+                                                if Number(rol) === 2 && Number(evaluacion.usuario_registra) === Number(usuarioId)
+                                                    .acciones-evaluacion
+                                                        a.btn.btn-primary.btn-small(
+                                                            href="/enfermeria/editar/" + evaluacion.id_eval_enf
+                                                        )
+                                                            | ✏️ Editar evaluación
+
                                     else
                                         p.sin-registros Sin evaluaciones de enfermería registradas.
 
@@ -176,7 +208,14 @@ html(lang="es")
                                                     b Fecha de registro:
                                                     |  #{evaluacion.fecha_formateada}
 
+                                                - const nombreUsuario = evaluacion.nombre_usuario ? evaluacion.nombre_usuario + " " + (evaluacion.apellido_usuario || "") : "Usuario no identificado"
+
+                                                p.fecha-evaluacion
+                                                    b Registrado por:
+                                                    |  #{nombreUsuario}
+
                                                 .datos-grid
+
                                                     .dato
                                                         span Diagnóstico
                                                         strong= evaluacion.diagnostico || "-"
@@ -193,6 +232,13 @@ html(lang="es")
                                                     span Evolución
                                                     strong= evaluacion.evolucion || "-"
 
+                                                if Number(rol) === 3 && Number(evaluacion.usuario_registra) === Number(usuarioId)
+                                                    .acciones-evaluacion
+                                                        a.btn.btn-primary.btn-small(
+                                                            href="/medico/editar/" + evaluacion.id_eval_med
+                                                        )
+                                                            | ✏️ Editar evaluación
+
                                     else
                                         p.sin-registros Sin evaluaciones médicas registradas.
 
@@ -200,13 +246,14 @@ html(lang="es")
                                     h3 Alta Hospitalaria
 
                                     .datos-grid
+
                                         .dato
                                             span Fecha de alta
                                             strong= item.fecha_alta || "Sin alta"
 
-                                    .dato.dato-completo
-                                        span Indicaciones
-                                        strong= item.indicaciones || "-"
+                                        .dato.dato-completo
+                                            span Indicaciones
+                                            strong= item.indicaciones || "-"
 
                 else
                     .sin-historial

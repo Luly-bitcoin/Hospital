@@ -7,7 +7,8 @@ import {
     agregarPaciente,
     mostrarEditar,
     editarPaciente,
-    buscarPersonaPorDni
+    buscarPersonaPorDni,
+    buscarCoberturas
 } from "../controllers/pacientesController.js";
 
 import {
@@ -28,5 +29,7 @@ router.post("/nuevo", verificarSesion, permitirRoles(1, 2, 3, 4), agregarPacient
 router.get("/editar/:dni", verificarSesion, permitirRoles(1, 2, 3, 4), mostrarEditar);
 
 router.post("/editar/:dni", verificarSesion, permitirRoles(1, 2, 3, 4), editarPaciente);
+
+router.get("/coberturas/buscar", verificarSesion, permitirRoles(1, 2, 3, 4), buscarCoberturas);
 
 export default router;

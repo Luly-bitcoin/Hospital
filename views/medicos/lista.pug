@@ -15,10 +15,10 @@ html(lang="es")
             h1 Médicos
 
             .busqueda
-                input(
+                input#buscarMedico(
                     type="text"
-                    class="buscarPaciente"
-                    placeholder="Buscar paciente..."
+                    placeholder="Buscar por DNI, nombre, apellido, especialidad o matrícula..."
+                    autocomplete="off"
                 )
 
             .acciones
@@ -29,7 +29,7 @@ html(lang="es")
                     | Nuevo Médico
 
             .tabla-container
-                table
+                table#tablaMedicos
                     thead
                         tr
                             th DNI
@@ -41,10 +41,20 @@ html(lang="es")
 
                     tbody
                         each medico in medicos
-                            tr
+                            tr.fila-medico(
+                                data-dni=medico.dni
+                                data-nombre=medico.nombre
+                                data-apellido=medico.apellido
+                                data-especialidad=medico.especialidad || ''
+                                data-matricula=medico.matricula || ''
+                                data-estado=medico.estado
+                            )
                                 td= medico.dni
+
                                 td= medico.nombre + " " + medico.apellido
+
                                 td= medico.especialidad || '-'
+
                                 td= medico.matricula || '-'
 
                                 td
@@ -68,5 +78,7 @@ html(lang="es")
                                     a.btn.btn-small.btn-success(href="/medicos/editar/" + medico.dni)
                                         | Editar
 
+            #sinMedicos(style="display: none")
+                p No se encontraron médicos que coincidan con la búsqueda.
+
         script(src="/js/medicos.js")
-        script(src="/js/busquedaPacientes.js")

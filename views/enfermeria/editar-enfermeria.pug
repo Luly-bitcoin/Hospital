@@ -1,0 +1,117 @@
+
+doctype html
+html(lang="es")
+    head
+        meta(charset="UTF-8")
+        meta(name="viewport" content="width=device-width, initial-scale=1.0")
+        title Editar evaluación de Enfermería
+        link(rel="stylesheet" href="/css/style.css")
+
+    body.editar-evaluacion
+        include ../header
+
+        main.contenedor-edicion
+
+            .encabezado-edicion
+                div
+                    h1 Editar evaluación de Enfermería
+                    p Modificá los datos del registro de enfermería.
+
+                a.btn.btn-outline(href="/historial/" + paciente.dni)
+                    | ← Volver al historial
+
+            .paciente-edicion
+                .icono-paciente 👩‍⚕️
+
+                div
+                    span Paciente
+                    h2= paciente.apellido + " " + paciente.nombre
+                    p DNI: #{paciente.dni}
+
+            if permanente
+                .seccion-edicion permanente-edicion
+
+                    .titulo-seccion
+                        span.icono-seccion 📋
+                        div
+                            h2 Información permanente
+                            p Datos generales del paciente. Solo lectura.
+
+                    .campos-permanentes
+
+                        .campo-edicion
+                            label Antecedentes
+                            textarea(rows="3" readonly)= permanente.antecedentes || "Sin antecedentes registrados"
+
+                        .campo-edicion
+                            label Alergias
+                            textarea(rows="3" readonly)= permanente.alergias || "Sin alergias registradas"
+
+                        .campo-edicion
+                            label Medicamentos
+                            textarea(rows="3" readonly)= permanente.medicamentos || "Sin medicamentos registrados"
+
+                        .campo-edicion
+                            label Grupo y factor sanguíneo
+                            textarea(rows="3" readonly)= permanente.grupo_factor_sanguineo || "Sin grupo y factor sanguíneo registrados"
+
+            form.form-edicion(
+                action="/enfermeria/editar/" + evaluacion.id_eval_enf
+                method="POST"
+            )
+
+                .seccion-edicion
+
+                    .titulo-seccion
+                        span.icono-seccion 🩺
+                        div
+                            h2 Evaluación de Enfermería
+                            p Modificá el motivo y los signos vitales registrados.
+
+                    .campo-edicion
+                        label(for="motivo_internacion") Motivo de internación
+                        textarea#motivo_internacion(
+                            name="motivo_internacion"
+                            rows="3"
+                        )= evaluacion.motivo_internacion || ""
+
+                    .campos-vitales
+
+                        .campo-edicion
+                            label(for="signos_vitales_temp") Temperatura
+                            input#signos_vitales_temp(
+                                type="text"
+                                name="signos_vitales_temp"
+                                value=evaluacion.signos_vitales_temp || ""
+                            )
+
+                        .campo-edicion
+                            label(for="signos_vitales_fc") Frecuencia cardíaca
+                            input#signos_vitales_fc(
+                                type="text"
+                                name="signos_vitales_fc"
+                                value=evaluacion.signos_vitales_fc || ""
+                            )
+
+                        .campo-edicion
+                            label(for="signos_vitales_fr") Frecuencia respiratoria
+                            input#signos_vitales_fr(
+                                type="text"
+                                name="signos_vitales_fr"
+                                value=evaluacion.signos_vitales_fr || ""
+                            )
+
+                        .campo-edicion
+                            label(for="signos_vitales_pa") Presión arterial
+                            input#signos_vitales_pa(
+                                type="text"
+                                name="signos_vitales_pa"
+                                value=evaluacion.signos_vitales_pa || ""
+                            )
+
+                .acciones-edicion
+                    a.btn.btn-outline(href="/historial/" + paciente.dni)
+                        | Cancelar
+
+                    button.btn.btn-primary(type="submit")
+                        | ✓ Guardar cambios

@@ -21,12 +21,35 @@ html(lang="es")
             form(action="/perfil/editar" method="POST" id="formPerfil")
                 .datos-grid
                     .grupo
+                        label Nombre de usuario
+                        input.editable(
+                            type="text"
+                            name="usuario"
+                            value=usuario.usuario
+                            required
+                            minlength="3"
+                            readonly
+                        )
+
+                    .grupo
                         label Nombre
-                        input.editable(type="text" name="nombre" value=usuario.nombre readonly)
+                        input.editable(
+                            type="text"
+                            name="nombre"
+                            value=usuario.nombre
+                            required
+                            readonly
+                        )
 
                     .grupo
                         label Apellido
-                        input.editable(type="text" name="apellido" value=usuario.apellido readonly)
+                        input.editable(
+                            type="text"
+                            name="apellido"
+                            value=usuario.apellido
+                            required
+                            readonly
+                        )
 
                     .grupo
                         label DNI
@@ -34,27 +57,60 @@ html(lang="es")
 
                     .grupo
                         label Sexo
-                        input(type="text" value=usuario.sexo === 'M' ? 'Masculino' : usuario.sexo === 'F' ? 'Femenino' : 'No registrado' readonly)
+                        if usuario.sexo === 'M' || usuario.sexo === 'F'
+                            input(type="text" value=usuario.sexo === 'M' ? 'Masculino' : 'Femenino' readonly)
+                        else
+                            select.editable(name="sexo" required disabled)
+                                option(value="") Seleccionar sexo
+                                option(value="M") Masculino
+                                option(value="F") Femenino
 
                     .grupo
                         label Fecha de nacimiento
-                        input(type="text" value=usuario.fecha_nacimiento ? new Date(usuario.fecha_nacimiento).toLocaleDateString('es-AR') : 'No registrada' readonly)
+                        input.editable(
+                            type="date"
+                            name="fecha_nacimiento"
+                            value=usuario.fecha_nacimiento_form || ""
+                            readonly
+                        )
 
                     .grupo
                         label Teléfono
-                        input(type="text" value=usuario.telefono || 'No registrado' readonly)
+                        input.editable(
+                            type="text"
+                            name="telefono"
+                            value=usuario.telefono || ""
+                            placeholder="Ingresar teléfono"
+                            readonly
+                        )
 
                     .grupo
                         label Localidad
-                        input(type="text" value=usuario.localidad || 'No registrada' readonly)
+                        input.editable(
+                            type="text"
+                            name="localidad"
+                            value=usuario.localidad || ""
+                            placeholder="Ingresar localidad"
+                            readonly
+                        )
 
                     .grupo
                         label Matrícula
-                        input(type="text" value=usuario.matricula || 'No registrada' readonly)
+                        input(
+                            type="text"
+                            value=usuario.matricula || 'No registrada'
+                            readonly
+                        )
 
                     .grupo
                         label Correo
-                        input.editable(type="email" name="email" value=usuario.email readonly)
+                        input.editable(
+                            type="email"
+                            name="email"
+                            value=usuario.email || ""
+                            placeholder="Ingresar correo"
+                            readonly
+                        )
 
                     .grupo
                         label Rol

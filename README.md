@@ -258,7 +258,7 @@ config/db.js
 
 node app.js
 
-- Rol ADMIN
+- Rol ADMINISTRADOR
 Usuario: Luu
 Contraseña:1234
 
@@ -266,9 +266,20 @@ Contraseña:1234
 Usuario: pollo
 Contraseña: 12345
 
-- Rol Medico
+- Rol MEDICO
 Usuario: naruto 
 Contraseña: naruto 
+
+Usuario: manuel
+Contraseña: manuel
+
+- Rol ENFERMERIA
+Usuario: Enfermera  
+Contraseña: enfermera
+
+-Rol ADMISION
+Usuario: admision
+Contraseña: admision
 
 Autor
 

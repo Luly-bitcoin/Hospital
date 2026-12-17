@@ -4,7 +4,9 @@ import {
     listarPacientes,
     mostrarEvaluacion,
     guardarEvaluacion,
-    verHistorial
+    verHistorial,
+    mostrarEdicionEvaluacion,
+    guardarEdicionEvaluacion
 } from "../controllers/medicoController.js";
 
 import { verificarSesion, permitirRoles } from "../middlewares/authMiddlewares.js";
@@ -30,6 +32,20 @@ router.post(
     verificarSesion,
     permitirRoles(1, 3),
     guardarEvaluacion
+);
+
+router.get(
+    "/editar/:id",
+    verificarSesion,
+    permitirRoles(3),
+    mostrarEdicionEvaluacion
+);
+
+router.post(
+    "/editar/:id",
+    verificarSesion,
+    permitirRoles(3),
+    guardarEdicionEvaluacion
 );
 
 export default router;

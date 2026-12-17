@@ -1,3 +1,4 @@
+
 doctype html
 html(lang="es")
     head
@@ -29,10 +30,14 @@ html(lang="es")
 
                 .busqueda
                     input(
-                        type="text"
+                        type="search"
                         id="buscarPaciente"
-                        placeholder="Buscar paciente..."
+                        placeholder="Buscar por paciente, DNI, cama o estado..."
+                        autocomplete="off"
                     )
+
+                p#totalAdmisiones
+                    | #{admisiones.length} admisiones
 
                 .tabla-container
 
@@ -51,7 +56,6 @@ html(lang="es")
                             each admision in admisiones
 
                                 tr
-
                                     td= admision.id_admision
 
                                     td
@@ -61,12 +65,14 @@ html(lang="es")
                                     td= admision.fecha_formateada
 
                                     td
-                                        span(
-                                            class=`estado ${admision.estado}`
-                                        )
+                                        span(class=`estado ${admision.estado}`)
                                             = admision.estado
 
                                     td= admision.codigo
+
+                #sinAdmisiones(style="display: none")
+                    h3 No se encontraron admisiones
+                    p Probá con otro nombre, DNI o número de cama.
 
     script(src="/js/admisiones.js")
     script(src="/js/busquedaPacientes.js")
